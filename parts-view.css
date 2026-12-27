@@ -1,0 +1,38 @@
+.layer-actions{display:flex;gap:8px;margin-bottom:9px}
+.layer-actions .wmain{flex:1.6;margin-bottom:0}
+.g-detail .only-entry{margin:8px 0}
+.workbench:not(.wfull):has(.only-legend) .wcanvas{bottom:118px}
+.only-entry{display:flex;gap:8px;margin-top:12px}
+.only-entry button,.layer-actions [data-w=only]{min-height:35px;flex:1;gap:6px;padding:0 7px;background:var(--pale);border:1px solid #dce8fd;color:#154eaf;font-size:13px;font-weight:550;border-radius:7px;white-space:nowrap}
+.only-entry button:hover,.layer-actions [data-w=only]:hover{background:#e0ecff;border-color:#abc9fa}
+.only-head h2{font-size:18px}
+.only-head h2 small{margin-left:6px;font-size:13px;font-weight:500;color:var(--blue)}
+.only-head>div:first-child button{font-size:14px;color:var(--blue);gap:4px}
+.only-head p{font-size:13px;color:#626b79;margin-top:10px;line-height:1.6}
+.only-head .only-entry button:first-child{flex:2}
+.only-head .only-entry button+button{background:white;color:#424d5d;border-color:#dbe0e8}
+.only-head .only-entry button+button:hover{background:#f5f7fa}
+.only-head .wfind{margin-top:12px}
+.only-group,.only-row,.only-row label{display:flex;align-items:center}
+.only-group,.only-row{padding-inline:var(--pad);gap:10px}
+.only-group .wsummary{flex:1;width:auto;gap:7px;padding:0;font-size:14px}
+.only-group .wsummary small{white-space:nowrap}
+.only-group .wsummary svg{width:14px}
+.only-list input[type=checkbox]{width:17px;height:17px;accent-color:var(--blue);cursor:pointer;flex:none;outline-offset:3px}
+.only-list input:focus-visible{outline:2px solid var(--blue)}
+.only-one{min-height:32px;padding:0 5px;border-radius:6px;font-size:12px;color:var(--blue);white-space:nowrap}
+.only-one:hover{background:var(--pale)}
+.only-row{padding-left:calc(var(--pad) + 21px);background:#fafbfd;border-top:1px solid #edf0f5}
+.only-row label{flex:1;min-height:41px;gap:10px;cursor:pointer;font-size:14px}
+.only-row:has(:checked) label{color:#164997}
+.only-legend{max-width:100%}
+@media(max-width:850px){
+ .only-entry button,.only-one{min-height:39px}
+ .only-row label{min-height:46px}
+ .only-list{max-height:clamp(220px,calc(100dvh - 555px),460px);overflow:auto}
+}
+@media(max-width:380px),(min-width:851px) and (max-width:1100px){
+ .only-group{gap:7px}.only-group .wsummary{font-size:13px;gap:5px}
+ .only-group .wsummary small{font-size:11px}
+ .only-one{padding:0 2px}
+}

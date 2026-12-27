@@ -40,6 +40,7 @@ window.makeSystemGuide=function({side,stage,session:s}){
     <div class="g-intro"><div>${pic(img)}<h2>${name}</h2></div><p>${text}</p></div>
     ${buttons.length?`<h3>工作原理</h3><div class="g-actions">${buttons.join('')}</div>`:''}
     <h3>三维部件 <small>${members[i].length}</small></h3>
+    <div class="only-entry"><button data-w="only" data-id="${members[i].join(',')}">${ic('Eye',16)}只看本系统</button></div>
     <div class="g-parts">${members[i].map(partButton).join('')}</div>
     <h3>零件图册 <small>${list.length}</small></h3>${list.map(d=>sideCard(d)).join('')}
    </div>`;

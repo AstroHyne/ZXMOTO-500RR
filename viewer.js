@@ -101,7 +101,7 @@ window.bikeViewer=function(slot,session,events){
  const pinion=registry.get('sprockets').group.getObjectByName('frontSprocket');
  const pinionHome=pinion.position.clone();
  function locatePinion(){
-   if(atlas||active()||session.solo||session.peer||!tools)return;
+   if(atlas||active()||session.solo||session.peer||session.only||!tools)return;
    const gearbox=registry.get('gearbox');
    if(session.modelLifted||gearbox.rigid){
      pinion.position.copy(pinionHome).add(gearbox.group.position);
@@ -151,10 +151,13 @@ window.bikeViewer=function(slot,session,events){
  const locating=()=>!focus()&&session.xray&&!!session.choice&&!session.peer&&!session.solo;
  const selectedGroup=id=>session.choice===id||session.choice==='engine'&&ZXOrder.engine.has(id);
  const ordering=()=>!active()&&!!session.order;
+ const isolated=()=>!focus()&&(session.solo||!!session.peer||!!session.only);
  const showingSystem=()=>!focus()&&!!session.guideParts?.size;
  const ghost=()=>d.mode==='bike'&&!session.peer&&!session.solo;
  // Soft floor and wheel contact shadows disappear when the bike is disassembled.
  const shadows=[];
+ const showShadow=id=>braking()?['road','circuit'].includes(d.brake.view):
+   !focus()&&!isolated()&&session.removed.length<registry.size&&!session.removed.includes(id)&&elevation>=-.04;
  function ground(id,x,w,d,opacity){
    const c=document.createElement('canvas');c.width=c.height=256;
    const ctx=c.getContext('2d'),g=ctx.createRadialGradient(128,128,0,128,128,128);
@@ -202,7 +205,7 @@ window.bikeViewer=function(slot,session,events){
  }
  function paint(id){
   const rec=registry.get(id);if(!rec)return;
-  const solo=!focus()&&session.solo,peer=focus()?'':session.peer,selected=focus()?d.inspect:session.choice;
+  const solo=!focus()&&session.solo,peer=focus()?'':session.peer,selected=focus()?d.inspect:session.only?.picked||session.choice;
   let strength=0;
   if(atlas){if(id===hover)strength=.14}
   else if(!solo){
@@ -252,12 +255,11 @@ window.bikeViewer=function(slot,session,events){
   }
   if(d.mode==='shift'&&paintedGear!==d.gear){paint('gearbox');paintedGear=d.gear}
   const direction=vec(Math.sin(yaw)*Math.cos(elevation),Math.sin(elevation),Math.cos(yaw)*Math.cos(elevation));
-  const isolating=!focus()&&(session.solo||!!session.peer);
   const aspect=width/height;
   const pitch=Math.abs(Math.sin(elevation));
   const preset=presetForView();
   const field=d.mode==='cycle'&&d.closeUp?Math.max(198,232/aspect):
-   d.mode==='shift'&&d.closeUp?Math.max(248,370/aspect):focus()?Math.max(preset.field[0],preset.field[1]/aspect,(preset.field[1]-.25*preset.field[0])*pitch*Math.abs(Math.sin(yaw))):isolating?
+   d.mode==='shift'&&d.closeUp?Math.max(248,370/aspect):focus()?Math.max(preset.field[0],preset.field[1]/aspect,(preset.field[1]-.25*preset.field[0])*pitch*Math.abs(Math.sin(yaw))):isolated()?
    Math.max(87,focusSize*1.44,focusRadius*pitch*1.23,Math.max(focusRadius,focusSize)*1.27/aspect):
    Math.max(1540,2390/aspect,2390*pitch*Math.abs(Math.sin(yaw))+540*Math.abs(Math.cos(elevation)))*(1+(active()?0:session.spread)*.565);
   const distance=field*.5/Math.tan(cam.fov*Math.PI/360);
@@ -343,7 +345,7 @@ window.bikeViewer=function(slot,session,events){
  function position(rec){
    const t=rec.lost**2*(3-2*rec.lost);
    rec.group.visible=rec.lost<1;
-   let s=(active()||session.solo?0:session.peer?session.pairSpread:session.spread)+.77*t;
+   let s=(active()||session.solo?0:session.peer?session.pairSpread:session.only?.spread??session.spread)+.77*t;
    rec.group.position.copy(rec.offset).multiplyScalar(s);
    if(session.choice==='engine'&&ZXOrder.engine.has(rec.id)&&!active())rec.group.position.copy(registry.get('crankcase').offset).multiplyScalar(s);
    if(rec.rigid)rec.group.position.set(0,-230*t,-540*t);
@@ -366,9 +368,9 @@ window.bikeViewer=function(slot,session,events){
      events.camera(yaw,elevation);events.zoom(zoom);
    }
    tools?.restore();
-   const isolated=!focus()&&(session.solo||!!session.peer);
+   const framed=isolated();
    slot.classList.toggle('detail',traction()&&!['road','signal'].includes(d.tcs.view)||braking()&&!!presetForView().anchor||d.closeUp||isFlow()&&d.airView!=='all'||ZXHeat.active(d)&&!d.fluidView.endsWith('All'));
-   const next=focus()?d.mode:isolated?session.choice+'-'+(session.peer||'single'):'all';
+   const next=focus()?d.mode:session.only?'only/'+session.only.key:framed?session.choice+'-'+(session.peer||'single'):'all';
    const modeChanged=d.mode!==driveMode;
    if(modeChanged){
     // Preserve the user's disassembly camera independently of the close-ups.
@@ -397,12 +399,19 @@ window.bikeViewer=function(slot,session,events){
    pickable.length=0;
    for(const rec of registry.values()){
     const {id}=rec;
-    let visible=traction()?ZXTractionViews.visible(d,id):braking()?ZXBrakeViews.visible(d,id):focus()?!omitted.includes(id)&&D.modes[d.mode].ids.includes(id)&&!(id==='lever'&&d.closeUp):isolated?selectedGroup(id)||id===session.peer:!session.removed.includes(id)||ordering()&&(session.order.lit.has(id)||selectedGroup(id));
-    if(isolated&&session.choice==='engine'&&session.modelLifted&&ZXOrder.engine.has(id))visible=ZXFixings.carried(id);
-    rec.rigid=!!(ZXOrder.engine.has(id)&&(wasLifted!==session.modelLifted||steps.includes('engine'))&&!isolated);
+    let visible;
+    if(traction())visible=ZXTractionViews.visible(d,id);
+    else if(braking())visible=ZXBrakeViews.visible(d,id);
+    else if(focus())visible=!omitted.includes(id)&&D.modes[d.mode].ids.includes(id)&&!(id==='lever'&&d.closeUp);
+    else if(session.only)visible=session.only.ids.has(id);
+    else if(framed){
+      visible=selectedGroup(id)||id===session.peer;
+      if(session.choice==='engine'&&session.modelLifted&&ZXOrder.engine.has(id))visible=ZXFixings.carried(id);
+    }else visible=!session.removed.includes(id)||ordering()&&(session.order.lit.has(id)||selectedGroup(id));
+    rec.rigid=!!(ZXOrder.engine.has(id)&&(wasLifted!==session.modelLifted||steps.includes('engine'))&&!framed);
     rec.delay=Math.max(0,steps.indexOf(rec.rigid?'engine':id))*Math.min(105,870/Math.max(1,steps.length-1));
     rec.goal=visible?0:1;
-    if(!animate||limited()||isolated||next!==layoutKey)rec.lost=rec.goal;
+    if(!animate||limited()||framed||next!==layoutKey)rec.lost=rec.goal;
     else if(rec.lost!==rec.goal)animating=true;
     position(rec);paint(id);
     const layer=locating()&&ordering()&&session.order.lit.has(id)?2:
@@ -428,7 +437,7 @@ window.bikeViewer=function(slot,session,events){
        let obj=mesh;while(obj!==rec.group&&obj.visible)obj=obj.parent;
        if(obj===rec.group)pickable.push(mesh);
       }
-      if(isolated)bounds.union(rec.bounds.clone().translate(rec.group.position));
+      if(framed)bounds.union(rec.bounds.clone().translate(rec.group.position));
     }
    }
    locatePinion();
@@ -436,14 +445,14 @@ window.bikeViewer=function(slot,session,events){
    if(d.mode==='cycle'&&d.closeUp)focusCenter.set(-170,552,(2.5-d.cylinder)*72);
    else if(d.mode==='shift'&&d.closeUp)focusCenter.set(79,397,0);
    else if(focus())focusCenter.set(...presetForView().center);
-   else if(isolated&&!bounds.isEmpty()){
+   else if(framed&&!bounds.isEmpty()){
     bounds.getCenter(focusCenter);
     const size=bounds.getSize(vec());
     focusSize=Math.max(size.y,Math.max(size.x,size.z)*.73);
     focusRadius=Math.hypot(size.x,size.z);
    }else focusCenter.set(0,527,0);
    for(const {id,m,opacity} of shadows){
-     m.visible=braking()?['road','circuit'].includes(d.brake.view):!focus()&&!isolated&&!session.removed.includes(id)&&elevation>=-.04;
+     m.visible=showShadow(id);
      m.material.opacity=opacity*(active()?1:Math.max(0,1-session.spread*4));
    }
    if(!modeChanged&&layoutKey&&layoutKey!==next){panX=panY=0;zoom=1;events.zoom(zoom)}
@@ -530,7 +539,7 @@ window.bikeViewer=function(slot,session,events){
    stopFlight();
    events.free();
    yaw-=x;elevation=clamp(elevation+y,-1.55,1.55);
-   for(const {id,m} of shadows)m.visible=braking()?['road','circuit'].includes(d.brake.view):!focus()&&!session.solo&&!session.peer&&!session.removed.includes(id)&&elevation>=-.04;
+   for(const {id,m} of shadows)m.visible=showShadow(id);
    request()
  }
  const held=new Map();let drag,dist,multi=false;

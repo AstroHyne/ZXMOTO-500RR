@@ -44,7 +44,10 @@
 .wlegend{left:50%;bottom:calc(clamp(22px,4.3vh,62px) + 95px);transform:translateX(-50%);white-space:nowrap}
 .wlegend span{gap:7px;padding:0 8px;font-weight:600}
 .blue-dot:before,.gold-dot:before{content:'';width:10px;height:10px;border-radius:50%;background:#2473f9}
-.gold-dot:before{background:#ec981a}.wlegend button{color:var(--blue)}
+.gold-dot:before{background:#ec981a}.wlegend button:where(:not(.wmain)){color:var(--blue)}
+.wlegend:has(>.wmain){bottom:50%;transform:translate(-50%,50%);text-align:center}
+.wlegend>p{margin-bottom:13px;color:#505c70;font-size:14px}
+.wlegend>.wmain{padding:0 20px;min-height:42px}
 .wlegend .wtray{box-shadow:0 3px 20px #242a381c}
 .workbench.wfull{position:fixed;inset:0;z-index:50}
 .wfull .wcanvas{inset:0}
