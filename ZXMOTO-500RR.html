@@ -1771,13 +1771,7 @@ h1,h2,h3{line-height:1.35;font-weight:650}h2{font-size:20px}h3{font-size:16px}sv
 
 </style>
   <style>
-.engine-job,.engine-job button,.order-title,.order-title button,.order-focus>div,.order-steps button,.order-actions{display:flex;align-items:center}
-.engine-job{margin:15px var(--pad) 9px;padding:12px;gap:6px;border-radius:9px;background:linear-gradient(110deg,#ecf3ff,#f6f9ff);border:1px solid #d9e6ff}
-.engine-job button:first-child{flex:1;justify-content:flex-start;text-align:left;font-size:15px;font-weight:600;gap:10px;color:#183968}
-.engine-job svg{color:var(--blue)}
-.engine-job small{display:block;color:#647590;margin-top:4px;font-size:12px;font-weight:400}
-.engine-job button:last-child{color:var(--blue);border:1px solid #bbd1f6;background:#fff;border-radius:6px;font-size:13px;padding:6px 10px}
-.engine-job button:hover{color:#084bbf}
+.order-title,.order-title button,.order-focus>div,.order-steps button,.order-actions{display:flex;align-items:center}
 .order-plan{margin-top:15px}
 .order-title{justify-content:space-between;font-size:14px}
 .order-title strong{font:600 15px var(--mono);color:var(--blue)}
@@ -1820,8 +1814,8 @@ h1,h2,h3{line-height:1.35;font-weight:650}h2{font-size:20px}h3{font-size:16px}sv
 @media(max-width:760px){.order-legend [data-w=xray] span{display:none}.wfull .order-legend>span{display:none}.wfull .order-legend>i{display:none}}
 .order-legend span,.order-legend button:first-of-type{max-width:30vw;overflow:hidden;text-overflow:ellipsis}
 .fix-info small{font-size:12px;white-space:nowrap;color:#68778c;margin-left:auto}
-@media(max-width:1100px){.engine-job{margin-top:10px;padding:10px}.order-actions button{font-size:13px}.wback{gap:8px}.wback button{text-align:left}.wback span{font-size:12px}}
-@media(max-width:850px){.order-steps{max-height:202px}.order-steps button{min-height:43px}.engine-job{padding:12px}.order-focus{margin-top:12px}.order-title{font-size:15px}}
+@media(max-width:1100px){.order-actions button{font-size:13px}.wback{gap:8px}.wback button{text-align:left}.wback span{font-size:12px}}
+@media(max-width:850px){.order-steps{max-height:202px}.order-steps button{min-height:43px}.order-focus{margin-top:12px}.order-title{font-size:15px}}
 @media(max-width:560px){.order-marker button{height:26px;width:26px;font-size:12px}.order-legend :is(button,span){font-size:11px;white-space:normal}.order-legend b{width:17px;height:17px;font-size:11px}.order-legend .wfullremove{white-space:nowrap}.order-legend button:first-of-type svg{display:none}.order-legend span,.order-legend button:first-of-type{max-width:35vw}.order-actions button{font-size:14px}}
 
 </style>
@@ -1866,6 +1860,33 @@ h1,h2,h3{line-height:1.35;font-weight:650}h2{font-size:20px}h3{font-size:16px}sv
  .free-line button:first-child{gap:4px;font-size:13px}
  .free-line button+button{padding-inline:7px}
  .free-line .wsummary small{font-size:11px}
+}
+.free-find{gap:9px;margin-top:14px}
+.free-find .wfind{flex:1;margin:0;min-width:0;padding-inline:10px;gap:6px}
+.free-find>button{align-self:stretch;border-radius:8px;border:1px solid #ccdfff;background:#f0f6ff;color:var(--blue);padding:0 12px;font-size:14px;font-weight:550;gap:5px}
+.free-find>button:hover,.pick-line button:hover{background:#e3edff;color:var(--blue)}
+.pick-actions{gap:9px;white-space:nowrap}
+.pick-count{margin-right:auto;font-size:14px;font-weight:600}
+.pick-actions button{font-size:14px;padding:0 10px;min-height:38px;border-radius:7px;color:#535f71}
+.pick-actions [data-w="apply-selection"]:enabled{background:var(--blue);color:#fff;font-weight:550}
+.pick-actions [data-w="apply-selection"]:enabled:hover{background:#0d46ba;color:#fff}
+.pick-actions [data-w="apply-selection"]:disabled{background:#edf0f5;color:#737e91}
+.pick-summary{margin-top:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;line-height:1.6;color:#546278}
+.pick-summary+.wfind{margin-top:10px}
+.pick-line,.pick-line label{display:flex;align-items:center;gap:10px}
+.pick-line{padding:0 var(--pad);font-size:14px;font-weight:550}
+.pick-line label{flex:1;min-height:50px;cursor:pointer}
+.pick-line input{width:17px;height:17px;flex:none;accent-color:var(--blue);cursor:pointer}
+.pick-line small{margin-left:auto;font:12px var(--mono);color:#687588}
+.pick-line button{width:40px;height:40px;color:#737e91;border-radius:7px}
+.pick-line button[aria-expanded=true] svg{transform:rotate(90deg)}
+.pick-part{background:#fafbfd;padding-left:calc(var(--pad) + 22px);border-top:1px solid #edf0f5;font-size:13px;font-weight:400}
+.pick-part label{min-height:43px}
+.pick-line:has(:checked),.pick-line:has(:indeterminate){background:#eff5ff;color:var(--blue)}
+.workbench:not(.wfull) .pick-actions{display:none}
+@media(max-width:850px){
+ .pick-list{flex:none;overflow-y:auto;max-height:min(56dvh,530px)}
+ .pick-line button{height:44px;width:44px}
 }
 
 </style>
@@ -11893,6 +11914,7 @@ window.bikeViewer=function(slot,session,events){
  const isolated=()=>!focus()&&(session.solo||!!session.peer);
  // Fit the remaining parts after a free teardown, even if the frame is gone.
  const fitting=()=>isolated()||(!focus()&&session.free?.fit&&session.removed.length<registry.size);
+ const picking=()=>!focus()&&!!session.free?.selected?.size;
  const showingSystem=()=>!focus()&&!!session.guideParts?.size;
  const ghost=()=>d.mode==='bike'&&!session.peer&&!session.solo;
  // Soft floor and wheel contact shadows disappear when the bike is disassembled.
@@ -11955,6 +11977,7 @@ window.bikeViewer=function(slot,session,events){
    else if(ordering()&&session.order.needed.has(id))strength=.19;
    else if(id===selected)strength=.27;
    else if(id===peer)strength=.51;
+   else if(picking()&&session.free.selected.has(id))strength=.38;
    else if(showingSystem()&&session.guideParts.has(id))strength=id===hover ? .55 : .31;
    else if(id===hover)strength=.13;
   }
@@ -12015,7 +12038,7 @@ window.bikeViewer=function(slot,session,events){
     events.marker();return;
   }
   renderer.render(scene,cam);
-  if(locating()||ghost()||showingSystem()){
+  if(locating()||ghost()||showingSystem()||picking()){
    renderer.autoClear=false;
    if(atlas)veilMat.opacity=atlas.context()&&!session.mate ? .46 : .78;
    else veilMat.opacity=ordering()?.5:.66;
@@ -12156,7 +12179,7 @@ window.bikeViewer=function(slot,session,events){
     else if(rec.lost!==rec.goal)animating=true;
     position(rec);paint(id);
     const layer=locating()&&ordering()&&session.order.lit.has(id)?2:
-     (showingSystem()&&session.guideParts.has(id))||(locating()&&selectedGroup(id))||(ghost()&&D.exposes(d,id))?1:0;
+     (picking()&&session.free.selected.has(id))||(showingSystem()&&session.guideParts.has(id))||(locating()&&selectedGroup(id))||(ghost()&&D.exposes(d,id))?1:0;
     for(const node of rec.group.children){
       const data=node.userData;
       if(id==='valves'||id==='pistons'||id==='rods')node.visible=!port||data.index===4-d.cylinder;
@@ -12232,7 +12255,7 @@ window.bikeViewer=function(slot,session,events){
     const top=hits.find(h=>h.object.layers.isEnabled(2))||hits.find(h=>h.object.layers.isEnabled(1));
     return top?.object.userData.key||hits[0]?.object.userData.key||'';
    }
-   if(ghost()||showingSystem()){
+   if(ghost()||showingSystem()||picking()){
     const exposed=hits.find(h=>h.object.layers.isEnabled(1));
     if(exposed)return exposed.object.userData.key;
    }
@@ -16424,13 +16447,6 @@ window.makeOrderPanel=function({stage,bench,session:s}){
      el.style.transform=`translate(${x}px,${y}px)`;
    });
  }
- function entry(){
-   const off=F.off('engine');
-   return `<div class="engine-job">
-     <button data-w="choose" data-id="engine">${ic('Boxes',20)}<span>发动机总成<small>${off?(F.lifted?'已整体移出':'已分解'):'整机拆装 · 查看顺序'}</small></span></button>
-     <button data-w="quick-remove" data-id="engine">${off?'一键装回':'一键拆除'}</button>
-    </div>`;
- }
  function body(){
    const take=!F.off(s.choice),verb=take?'拆下':'装回',count=s.waiting.length;
    if(!count)return '';
@@ -16463,7 +16479,7 @@ window.makeOrderPanel=function({stage,bench,session:s}){
      <button class="wfullremove" data-w="quick-remove" data-id="${s.choice}">${take?'一键拆除':'一键装回'}</button>
      <button data-w="back" aria-label="返回">${ic('X',16)}</button></div>`;
  }
- return {prepare,project,body,legend,entry};
+ return {prepare,project,body,legend};
 };
 
 </script>
@@ -16843,8 +16859,14 @@ window.ZXFreeAssembly=(()=>{
  const {parts,layers}=ASSEMBLY,all=Object.keys(parts),engine=[...ZXOrder.engine];
  const expand=ids=>ids.flatMap(id=>id==='engine'?engine:Object.hasOwn(parts,id)?[id]:[]);
  const groups=layers.flatMap(layer=>{
+   // Keep the frame selectable without the rear wheel or swingarm.
+   if(layer.ids.includes('frame'))return [{name:'后轮与摇臂',ids:layer.ids.filter(id=>id!=='frame')}];
    if(!layer.ids.some(id=>ZXOrder.engine.has(id)))return [layer];
-   return layer.ids.includes(engine[0])?[{name:ZXOrder.names.engine.name,ids:engine}]:[];
+   if(!layer.ids.includes(engine[0]))return [];
+   return [
+     {name:ZXOrder.names.engine.name,ids:engine},
+     {name:parts.frame.name,ids:['frame']}
+   ];
  });
  return class FreeAssembly{
    static groups=groups;
@@ -16856,6 +16878,24 @@ window.ZXFreeAssembly=(()=>{
      // After 'keep' or an empty start, frame just the remaining assemblies.
      this.fit=this.removed.length>0;
      this.history=[];
+     this.selected=null;
+   }
+   get selecting(){return this.selected!==null}
+   startSelection(){this.selected=new Set()}
+   cancelSelection(){this.selected=null}
+   toggleSelection(ids){
+     if(!this.selecting)return;
+     const keys=expand(ids),clear=keys.every(id=>this.selected.has(id));
+     for(const id of keys){
+       if(clear)this.selected.delete(id);
+       else this.selected.add(id);
+     }
+   }
+   keepSelection(){
+     if(!this.selected?.size)return false;
+     const changed=this.keep([...this.selected]);
+     this.cancelSelection();
+     return changed;
    }
    get changed(){return !!this.removed.length}
    get canUndo(){return !!this.history.length}
@@ -16899,12 +16939,44 @@ window.ZXWorkshopModes=(()=>{
    return `<button data-w="keep" data-id="${key}" aria-label="只留${name}">只留</button>
      <button data-w="free-toggle" data-id="${key}" aria-label="${label+name}">${label}</button>`;
  }
+ function picker(name,ids,i,open){
+   const group=ids.length>1;
+   return `<div class="pick-line${i==null?' pick-part':''}">
+     <label><input type="checkbox" data-pick="${ids.join(',')}" aria-label="${name}">${name}${group?'<small></small>':''}</label>
+     ${group?`<button data-w="layer" data-i="${i}" aria-expanded="${open}" aria-label="${open?'收起':'展开'}${name}">${ic('ChevronRight',17)}</button>`:''}
+   </div>`;
+ }
+ function syncSelection(root,selected){
+   for(const box of root.querySelectorAll('[data-pick]')){
+     const ids=box.dataset.pick.split(','),n=ids.filter(id=>selected.has(id)).length;
+     box.checked=n===ids.length;
+     box.indeterminate=n>0&&!box.checked;
+     if(ids.length>1)box.nextElementSibling.textContent=n+'/'+ids.length;
+   }
+   for(const el of root.querySelectorAll('.pick-count'))el.textContent='已选 '+selected.size+' 组';
+   for(const button of root.querySelectorAll('[data-w="apply-selection"]'))button.disabled=!selected.size;
+   const summary=root.querySelector('.pick-summary');
+   const names=groups.flatMap(({name,ids})=>ids.every(id=>selected.has(id))?[name]:ids.filter(id=>selected.has(id)).map(id=>parts[id].name));
+   summary.title=names.join('、');
+   summary.textContent=summary.title||'勾选要保留的分组或单件，也可点选模型。';
+ }
  function list(free,opened,query){
    const q=normalize(query);
    return groups.map(({name,ids},i)=>{
-     const rows=ids.filter(id=>!q||normalize(name+ASSEMBLY.layers[parts[id].layer].name+parts[id].name).includes(q));
+     const rows=ids.filter(id=>{
+       const engineLayer=ZXOrder.engine.has(id)?ASSEMBLY.layers[parts[id].layer].name:'';
+       return !q||normalize(name+engineLayer+parts[id].name).includes(q);
+     });
      if(!rows.length)return '';
      const n=ids.filter(id=>free.off(id)).length,gone=n===ids.length,open=!!q||i===opened;
+     if(free.selecting)return `<section class="wlayer${open&&ids.length>1?' opened':''}">
+       ${picker(name,ids,i,open)}
+       ${open&&ids.length>1?rows.map(id=>picker(parts[id].name,[id])).join(''):''}
+     </section>`;
+     if(ids.length===1)return `<section class="wlayer free-group${gone?' taken':''}"><div class="free-line">
+       <button class="wsummary" data-w="choose" data-id="${ids[0]}">${ic(gone?'EyeOff':'Box',15)}${name}</button>
+       ${actions(ids,name,gone)}
+     </div></section>`;
      return `<section class="wlayer free-group${open?' opened':''}${gone?' taken':''}">
        <div class="free-line">
          <button class="wsummary" data-w="layer" data-i="${i}" aria-expanded="${open}">
@@ -16922,7 +16994,7 @@ window.ZXWorkshopModes=(()=>{
      </section>`;
    }).join('');
  }
- return {switcher,list};
+ return {switcher,list,syncSelection};
 })();
 
 </script>
@@ -16984,6 +17056,7 @@ window.mountWorkshop=(()=>{
   try{
    viewer=bikeViewer(stage,s,{project,tick:()=>player?.tick(),throttle:x=>player?.throttle(x),brake:(key,x)=>player?.brake(key,x),shift:dir=>player?.shift(dir),camera,choose:id=>{
     if(modeOn()){player.inspect(id);return}
+    if(s.free?.selecting){if(id)toggleSelection([id]);return}
     if(s.free&&!s.solo&&!s.peer&&id){freeJob(()=>free.modify([id],true));return}
     if(id.startsWith('mount:')){turn(+id.slice(6));return}
     if(s.order&&s.order.lit.has(id)){prereq(s.order.selected.id);return}
@@ -17029,13 +17102,26 @@ window.mountWorkshop=(()=>{
      </div>`:''}
     </section>`;
    }).join('');
-   const engineLink=!q||normalize('发动机总成 整机拆装 动力总成').includes(normalize(q));
-   list.innerHTML=((!s.free&&engineLink?order.entry():'')+contents)||'<p class="wempty">未找到相关部件，请尝试其他名称。</p>';
+   list.innerHTML=contents||'<p class="wempty">未找到相关部件，请尝试其他名称。</p>';
    $('.wfind',side).classList.toggle('has',!!query);
+   if(s.free?.selecting)ZXWorkshopModes.syncSelection(el,free.selected);
+  }
+  function selectionActions(){
+   return `<span class="pick-count" aria-live="polite">已选 ${free.selected.size} 组</span>
+     <button data-w="cancel-selection">取消</button>
+     <button data-w="apply-selection" title="拆下其余部件" ${free.selected.size?'':'disabled'}>只留所选</button>`;
+  }
+  function toggleSelection(ids){
+   free.toggleSelection(ids);
+   ZXWorkshopModes.syncSelection(el,free.selected);
+   viewer.refresh();
   }
   function catalogue(){
    const progress=s.free||F;
+   const find=`<label class="wfind">${ic('Search',17)}<input placeholder="搜索部件，如活塞、摇臂" value="${esc(query)}" aria-label="搜索三维部件"><button data-w="clear" aria-label="清空搜索">${ic('X',15)}</button></label>`;
    side.innerHTML=`<div class="wheading">
+    ${s.free?.selecting?`<div class="pick-actions">${selectionActions()}</div>
+     <p class="pick-summary"></p>${find}`:`
     <div>${guide.tabs()}<div class="whistory">
      <button data-w="undo" ${progress.canUndo?'':'disabled'}>${ic('RotateCcw',15)}撤销</button>
      <button data-w="reset" ${progress.changed?'':'disabled'}>${ic('RefreshCw',15)}全部装回</button>
@@ -17043,9 +17129,9 @@ window.mountWorkshop=(()=>{
     <div class="wprogress"><span>已拆 <strong>${s.removed.length}</strong> / ${total} 组</span><i style="--amount:${s.removed.length/total*100}%"></i>
       ${s.free&&s.removed.length<total?'<button data-w="take-all">全部拆下</button>':''}
     </div>
-    <label class="wfind">${ic('Search',17)}<input placeholder="搜索部件，如活塞、摇臂" value="${esc(query)}" aria-label="搜索三维部件"><button data-w="clear" aria-label="清空搜索">${ic('X',15)}</button></label>
-    <p class="mode-note">${s.free?'点模型直接拆下部件。点“只留”可拆掉其余部件。':'按连接顺序松开固定件，也可一键完成前置步骤。'}</p>
-    </div><div class="wlist"></div>`;
+    ${s.free?`<div class="free-find">${find}<button data-w="multi">${ic('Check',16)}多选</button></div>`:find}
+    <p class="mode-note">${s.free?'点模型直接拆下部件。点“多选”可同时保留多件。':'按连接顺序松开固定件，也可一键完成前置步骤。'}</p>`}
+    </div><div class="wlist${s.free?.selecting?' pick-list':''}"></div>`;
    fillList();
    const list=$('.wlist',side);
    list.scrollTop=scroll;
@@ -17101,13 +17187,15 @@ window.mountWorkshop=(()=>{
    if(location.hash!==hash&&(location.hash||route))history.replaceState(history.state,'',hash);
    side.ariaLabel=modeOn()?'工作原理':guiding()?'系统导览':'拆解部件';
    if(modeOn()&&player){
+    s.free?.cancelSelection();
     player.panel();legend.innerHTML='';viewer.refresh();return;
    }
    if(s.choice)detail();else if(guiding())guide.show();else catalogue();
    side.insertAdjacentHTML('afterbegin',ZXWorkshopModes.switcher(s.free));
    const a=parts[s.choice],b=parts[s.peer];
    const isolated=s.solo||b;
-   if(s.fix)legend.innerHTML=mounts.legend();
+   if(s.free?.selecting)legend.innerHTML=`<div class="wtray pick-actions">${selectionActions()}</div>`;
+   else if(s.fix)legend.innerHTML=mounts.legend();
    else if(s.order)legend.innerHTML=order.legend();
    else if(a&&s.free&&!s.peer)legend.innerHTML=`<div class="wtray free-legend">
     <span class="blue-dot">${a.name}</span><i></i>
@@ -17126,8 +17214,8 @@ window.mountWorkshop=(()=>{
    const help=$('.whelp',bench);
    if(!help.dataset.standard)help.dataset.standard=help.innerHTML;
    const canvas=$('canvas',stage);
-   if(canvas)canvas.ariaLabel='500RR 三维模型。拖动旋转，双指缩放，按住 Shift 拖动平移，'+(s.free&&!isolated?'点击拆下部件。':'点击选取。');
-   help.innerHTML=s.free&&!isolated?'拖动旋转 · 双指缩放 · 点部件拆下':s.order?'点编号查看前置部件 · 拖动旋转 · 双指缩放':s.fix?(s.closeFix?'点紧固件拆装 · 拖动旋转 · 双指缩放':'点编号拆下 · 点绿勾装回 · 双指缩放'):help.dataset.standard;
+   if(canvas)canvas.ariaLabel='500RR 三维模型。拖动旋转，双指缩放，按住 Shift 拖动平移，'+(s.free?.selecting?'点击选择或取消保留。':s.free&&!isolated?'点击拆下部件。':'点击选取。');
+   help.innerHTML=s.free?.selecting?'点选要保留的部件 · 再点取消选择':s.free&&!isolated?'拖动旋转 · 双指缩放 · 点部件拆下':s.order?'点编号查看前置部件 · 拖动旋转 · 双指缩放':s.fix?(s.closeFix?'点紧固件拆装 · 拖动旋转 · 双指缩放':'点编号拆下 · 点绿勾装回 · 双指缩放'):help.dataset.standard;
    readSpread();control('pan').setAttribute('aria-pressed',s.pan);
    stage.classList.toggle('pan',s.pan);
    viewer.refresh(move,resetZoom);
@@ -17141,6 +17229,7 @@ window.mountWorkshop=(()=>{
   function setMode(useFree){
    if(useFree===!!s.free)return;
    remember();
+   s.free?.cancelSelection();
    Object.assign(s.free?directories.free:directories.ordered,{opened,query,scroll,spread:s.spread});
    const next=useFree?directories.free:directories.ordered;
    opened=next.opened;query=next.query;scroll=next.scroll;s.spread=next.spread;
@@ -17156,6 +17245,7 @@ window.mountWorkshop=(()=>{
    if(innerWidth<=850&&window.scrollY>100)bench.scrollIntoView({block:'start'});
   }
   function directory(index){
+   s.free?.cancelSelection();
    remember();deselect();s.guide=index;s.guideXray=true;
    if(ZXDrive.active(s.drive)&&player)player.change('off');else render();
   }
@@ -17248,6 +17338,14 @@ window.mountWorkshop=(()=>{
      setMode(w==='free');render();
      break;
     }
+    case 'multi':
+     remember();free.startSelection();render();
+     if(innerWidth<=850)side.scrollIntoView({block:'start'});
+     break;
+    case 'cancel-selection':remember();free.cancelSelection();render();break;
+    case 'apply-selection':
+     if(free.selected?.size)freeJob(()=>free.keepSelection(),true);
+     break;
     case 'keep':{
      const ids=id.split(',');
      if(guiding())s.guide=null;
@@ -17330,11 +17428,15 @@ window.mountWorkshop=(()=>{
    if(e.target===range)setSpread(+range.value/100);
    else if(e.target.matches('.wfind input'))search(e.target.value);
   });
+  on(el,'change',e=>{
+   if(s.free?.selecting&&e.target.matches('[data-pick]'))toggleSelection(e.target.dataset.pick.split(','));
+  });
   on(view,'change',()=>view.value==='0'?viewer.orient():viewer.orient(...views[+view.value].slice(1)));
   on(document,'keydown',e=>{
    if(dlg.open||e.ctrlKey||e.metaKey||e.altKey)return;
    if(e.key==='Escape'){
     if(bench.classList.contains('wfull'))expand();
+    else if(s.free?.selecting)$('[data-w=cancel-selection]',side).click();
     else if(modeOn()&&s.drive.inspect)player.inspect('');
     else if(ZXDrive.active(s.drive))player.change('off');
     else if(s.fix&&s.closeFix){s.closeFix=false;render()}
