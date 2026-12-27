@@ -63,9 +63,8 @@ window.ZXMountScene=function({T,scene,registry,session,limited}){
        visibility(p,m);
      }
    }
-   // The parts viewer shows complete assemblies, even after a fastener
-   // was removed in the workshop. restore() has put the original heads back.
-   if(session.only)return;
+   // Fastener progress belongs to the ordered workshop only.
+   if(session.free)return;
    for(const [p,meshes] of fixed){
      if(!models.has(p)&&!F.taken(p))continue;
      for(const m of meshes)if(m.visible){hidden.add(m);m.visible=false}

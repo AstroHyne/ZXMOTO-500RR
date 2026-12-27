@@ -101,7 +101,7 @@ window.bikeViewer=function(slot,session,events){
  const pinion=registry.get('sprockets').group.getObjectByName('frontSprocket');
  const pinionHome=pinion.position.clone();
  function locatePinion(){
-   if(atlas||active()||session.solo||session.peer||session.only||!tools)return;
+   if(atlas||active()||session.solo||session.peer||session.free||!tools)return;
    const gearbox=registry.get('gearbox');
    if(session.modelLifted||gearbox.rigid){
      pinion.position.copy(pinionHome).add(gearbox.group.position);
@@ -151,13 +151,15 @@ window.bikeViewer=function(slot,session,events){
  const locating=()=>!focus()&&session.xray&&!!session.choice&&!session.peer&&!session.solo;
  const selectedGroup=id=>session.choice===id||session.choice==='engine'&&ZXOrder.engine.has(id);
  const ordering=()=>!active()&&!!session.order;
- const isolated=()=>!focus()&&(session.solo||!!session.peer||!!session.only);
+ const isolated=()=>!focus()&&(session.solo||!!session.peer);
+ // Fit the remaining parts after a free teardown, even if the frame is gone.
+ const fitting=()=>isolated()||(!focus()&&session.free?.fit&&session.removed.length<registry.size);
  const showingSystem=()=>!focus()&&!!session.guideParts?.size;
  const ghost=()=>d.mode==='bike'&&!session.peer&&!session.solo;
  // Soft floor and wheel contact shadows disappear when the bike is disassembled.
  const shadows=[];
  const showShadow=id=>braking()?['road','circuit'].includes(d.brake.view):
-   !focus()&&!isolated()&&session.removed.length<registry.size&&!session.removed.includes(id)&&elevation>=-.04;
+   !focus()&&!fitting()&&session.removed.length<registry.size&&!session.removed.includes(id)&&elevation>=-.04;
  function ground(id,x,w,d,opacity){
    const c=document.createElement('canvas');c.width=c.height=256;
    const ctx=c.getContext('2d'),g=ctx.createRadialGradient(128,128,0,128,128,128);
@@ -205,7 +207,7 @@ window.bikeViewer=function(slot,session,events){
  }
  function paint(id){
   const rec=registry.get(id);if(!rec)return;
-  const solo=!focus()&&session.solo,peer=focus()?'':session.peer,selected=focus()?d.inspect:session.only?.picked||session.choice;
+  const solo=!focus()&&session.solo,peer=focus()?'':session.peer,selected=focus()?d.inspect:session.choice;
   let strength=0;
   if(atlas){if(id===hover)strength=.14}
   else if(!solo){
@@ -259,7 +261,7 @@ window.bikeViewer=function(slot,session,events){
   const pitch=Math.abs(Math.sin(elevation));
   const preset=presetForView();
   const field=d.mode==='cycle'&&d.closeUp?Math.max(198,232/aspect):
-   d.mode==='shift'&&d.closeUp?Math.max(248,370/aspect):focus()?Math.max(preset.field[0],preset.field[1]/aspect,(preset.field[1]-.25*preset.field[0])*pitch*Math.abs(Math.sin(yaw))):isolated()?
+   d.mode==='shift'&&d.closeUp?Math.max(248,370/aspect):focus()?Math.max(preset.field[0],preset.field[1]/aspect,(preset.field[1]-.25*preset.field[0])*pitch*Math.abs(Math.sin(yaw))):fitting()?
    Math.max(87,focusSize*1.44,focusRadius*pitch*1.23,Math.max(focusRadius,focusSize)*1.27/aspect):
    Math.max(1540,2390/aspect,2390*pitch*Math.abs(Math.sin(yaw))+540*Math.abs(Math.cos(elevation)))*(1+(active()?0:session.spread)*.565);
   const distance=field*.5/Math.tan(cam.fov*Math.PI/360);
@@ -345,13 +347,13 @@ window.bikeViewer=function(slot,session,events){
  function position(rec){
    const t=rec.lost**2*(3-2*rec.lost);
    rec.group.visible=rec.lost<1;
-   let s=(active()||session.solo?0:session.peer?session.pairSpread:session.only?.spread??session.spread)+.77*t;
+   let s=(active()||session.solo?0:session.peer?session.pairSpread:session.spread)+.77*t;
    rec.group.position.copy(rec.offset).multiplyScalar(s);
    if(session.choice==='engine'&&ZXOrder.engine.has(rec.id)&&!active())rec.group.position.copy(registry.get('crankcase').offset).multiplyScalar(s);
    if(rec.rigid)rec.group.position.set(0,-230*t,-540*t);
    if(rec.id==='frame')rec.group.position.y=260*t;
  }
- function refresh(animate=false){
+ function refresh(animate=false,resetZoom=false){
    if(hover)setHover('');
    const fix=active()?null:session.fix;
    const previousCenter=focusCenter.clone(),wasFitting=tools?.active;
@@ -368,9 +370,10 @@ window.bikeViewer=function(slot,session,events){
      events.camera(yaw,elevation);events.zoom(zoom);
    }
    tools?.restore();
-   const framed=isolated();
+   const framed=fitting();
    slot.classList.toggle('detail',traction()&&!['road','signal'].includes(d.tcs.view)||braking()&&!!presetForView().anchor||d.closeUp||isFlow()&&d.airView!=='all'||ZXHeat.active(d)&&!d.fluidView.endsWith('All'));
-   const next=focus()?d.mode:session.only?'only/'+session.only.key:framed?session.choice+'-'+(session.peer||'single'):'all';
+   const next=focus()?d.mode:isolated()?session.choice+'-'+(session.peer||'single'):
+     session.free?(framed?'free/fit':'free'):'all';
    const modeChanged=d.mode!==driveMode;
    if(modeChanged){
     // Preserve the user's disassembly camera independently of the close-ups.
@@ -392,9 +395,9 @@ window.bikeViewer=function(slot,session,events){
     isFlow()&&d.airView==='inlet'?['headers','silencer']:
     isFlow()&&d.airView==='outlet'?['airbox','throttle']:[];
    const bounds=new T.Box3();
-   const steps=animate?ZXFixings.motion:[];
+   const steps=animate&&!session.free?ZXFixings.motion:[];
    const wasLifted=!!session.modelLifted;
-   session.modelLifted=!atlas&&ZXFixings.lifted;
+   session.modelLifted=!atlas&&!session.free&&ZXFixings.lifted;
    pinion.position.copy(pinionHome);pinion.visible=true;
    pickable.length=0;
    for(const rec of registry.values()){
@@ -403,12 +406,11 @@ window.bikeViewer=function(slot,session,events){
     if(traction())visible=ZXTractionViews.visible(d,id);
     else if(braking())visible=ZXBrakeViews.visible(d,id);
     else if(focus())visible=!omitted.includes(id)&&D.modes[d.mode].ids.includes(id)&&!(id==='lever'&&d.closeUp);
-    else if(session.only)visible=session.only.ids.has(id);
-    else if(framed){
+    else if(isolated()){
       visible=selectedGroup(id)||id===session.peer;
       if(session.choice==='engine'&&session.modelLifted&&ZXOrder.engine.has(id))visible=ZXFixings.carried(id);
     }else visible=!session.removed.includes(id)||ordering()&&(session.order.lit.has(id)||selectedGroup(id));
-    rec.rigid=!!(ZXOrder.engine.has(id)&&(wasLifted!==session.modelLifted||steps.includes('engine'))&&!framed);
+    rec.rigid=!!(!session.free&&ZXOrder.engine.has(id)&&(wasLifted!==session.modelLifted||steps.includes('engine'))&&!framed);
     rec.delay=Math.max(0,steps.indexOf(rec.rigid?'engine':id))*Math.min(105,870/Math.max(1,steps.length-1));
     rec.goal=visible?0:1;
     if(!animate||limited()||framed||next!==layoutKey)rec.lost=rec.goal;
@@ -455,7 +457,7 @@ window.bikeViewer=function(slot,session,events){
      m.visible=showShadow(id);
      m.material.opacity=opacity*(active()?1:Math.max(0,1-session.spread*4));
    }
-   if(!modeChanged&&layoutKey&&layoutKey!==next){panX=panY=0;zoom=1;events.zoom(zoom)}
+   if(resetZoom||!modeChanged&&layoutKey&&layoutKey!==next){panX=panY=0;zoom=1;events.zoom(zoom)}
    if(tools?.active){
      if(!wasFitting)overview=cameraState();
      if(wasFitting)focusCenter.copy(previousCenter);

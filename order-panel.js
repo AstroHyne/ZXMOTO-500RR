@@ -8,7 +8,7 @@ window.makeOrderPanel=function({stage,bench,session:s}){
  let marked=[],nodes=[];
  function prepare(){
    const id=s.choice;
-   s.waiting=id?F.blockers(id):[];
+   s.waiting=id&&!s.free?F.blockers(id):[];
    const show=s.waiting.length&&!s.peer&&!s.solo&&!ZXDrive.active(s.drive);
    const take=!F.off(id);
    s.order=null;pins.hidden=!show;pins.replaceChildren();

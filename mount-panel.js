@@ -19,7 +19,7 @@ window.makeMountPanel=function({stage,bench,session:s}){
  }
  function prepare(){
    const id=s.choice;
-   points=F.off(id)||s.waiting?.length?[]:F.points(id);
+   points=s.free||F.off(id)||s.waiting?.length?[]:F.points(id);
    if(!point())s.pointIndex=0;
    items=points.map(p=>F.describe(p,id));
    const show=points.length&&!busy()&&!s.hideFix;

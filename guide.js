@@ -6,7 +6,7 @@ window.makeSystemGuide=function({side,stage,session:s}){
  const members=systems.map(()=>[]);
  for(const p of Object.values(parts))members[exceptions[p.id]??byId(p.plate).i].push(p.id);
  const tabs=()=>`<div class="g-tabs" role="group" aria-label="部件目录">
-   <button data-w="layers" aria-pressed="${s.guide===null}">分层拆解</button>
+   <button data-w="layers" aria-pressed="${s.guide===null}">部件目录</button>
    <button data-w="systems" aria-pressed="${s.guide!==null}">系统导览</button>
  </div>`;
  const photo=(i=-1)=>`<button class="g-photo" data-act="profiles" data-index="${i}">${ic('Images',16)}整车侧视图</button>`;
@@ -40,7 +40,7 @@ window.makeSystemGuide=function({side,stage,session:s}){
     <div class="g-intro"><div>${pic(img)}<h2>${name}</h2></div><p>${text}</p></div>
     ${buttons.length?`<h3>工作原理</h3><div class="g-actions">${buttons.join('')}</div>`:''}
     <h3>三维部件 <small>${members[i].length}</small></h3>
-    <div class="only-entry"><button data-w="only" data-id="${members[i].join(',')}">${ic('Eye',16)}只看本系统</button></div>
+    ${s.free?`<button class="free-system" data-w="keep" data-id="${members[i].join(',')}">${ic('Eye',16)}只留本系统</button>`:''}
     <div class="g-parts">${members[i].map(partButton).join('')}</div>
     <h3>零件图册 <small>${list.length}</small></h3>${list.map(d=>sideCard(d)).join('')}
    </div>`;
@@ -89,7 +89,7 @@ window.makeSystemGuide=function({side,stage,session:s}){
  }
  function legend(){
   if(s.guide===-1)return `<button class="g-toggle wtray" data-w="markers" aria-pressed="${s.guideMarks}">${ic(s.guideMarks?'Eye':'EyeOff',16)}${s.guideMarks?'隐藏标记':'显示标记'}</button>`;
-  if(!members[s.guide].some(id=>!s.removed.includes(id)))return `<div class="wtray"><span>本系统已拆下</span><button data-w="layers">分层拆解</button></div>`;
+  if(!members[s.guide].some(id=>!s.removed.includes(id)))return `<div class="wtray"><span>本系统已拆下</span><button data-w="layers">部件目录</button></div>`;
   return `<div class="wtray"><span class="${s.guideXray?'blue-dot':''}">${systems[s.guide].name}</span><i></i>
    <button data-w="guide-xray" aria-pressed="${s.guideXray}">${ic('ScanLine',16)}透视定位</button>
    <button data-w="systems" aria-label="返回系统导览">${ic('X',16)}</button></div>`;

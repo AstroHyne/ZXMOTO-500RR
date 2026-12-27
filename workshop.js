@@ -1,9 +1,11 @@
 // The session survives trips to the 2D parts catalogue in this tab.
 window.mountWorkshop=(()=>{
  const F=ZXFixings,{layers}=ASSEMBLY,parts=ZXOrder.names,total=Object.keys(ASSEMBLY.parts).length;
- const s={only:null,guide:null,guideQuery:'',guideMarks:true,guideXray:true,guideScroll:{},drive:ZXDrive.create(),get removed(){return F.removed},pointIndex:0,trail:[],spread:0,pairSpread:0,xray:false,choice:'',peer:'',solo:false,pan:false,
+ let free=new ZXFreeAssembly();
+ const s={free:null,guide:null,guideQuery:'',guideMarks:true,guideXray:true,guideScroll:{},drive:ZXDrive.create(),get removed(){return (this.free||F).removed},pointIndex:0,trail:[],spread:0,pairSpread:0,xray:false,choice:'',peer:'',solo:false,pan:false,
    camera:{yaw:-.57,elevation:.185,zoom:1,panX:0,panY:0}};
  let opened=0,query='',scroll=0;
+ const directories={ordered:{},free:{opened:-1,query:'',scroll:0,spread:0}};
  return function(root,lesson,section,occurrence){
   const abort=new AbortController();
   const on=(element,name,fn)=>element.addEventListener(name,fn,{signal:abort.signal});
@@ -33,7 +35,6 @@ window.mountWorkshop=(()=>{
     stage=$('.wcanvas',el),range=$('#explode',el),view=$('.wview select',el);
   const guide=makeSystemGuide({side,stage,session:s}),mounts=makeMountPanel({stage,bench,session:s});
   const order=makeOrderPanel({stage,bench,session:s});
-  const custom=makePartsPanel({side,session:s});
   guide.prepare();order.prepare();mounts.prepare();
   const project=(...args)=>{guide.project(...args);order.project(...args);mounts.project(...args)};
   const guiding=()=>s.guide!==null&&!ZXDrive.active(s.drive);
@@ -54,7 +55,7 @@ window.mountWorkshop=(()=>{
   try{
    viewer=bikeViewer(stage,s,{project,tick:()=>player?.tick(),throttle:x=>player?.throttle(x),brake:(key,x)=>player?.brake(key,x),shift:dir=>player?.shift(dir),camera,choose:id=>{
     if(modeOn()){player.inspect(id);return}
-    if(s.only){s.only.picked=id===s.only.picked?'':id;legend.innerHTML=custom.legend();viewer.recolor();return}
+    if(s.free&&!s.solo&&!s.peer&&id){freeJob(()=>free.modify([id],true));return}
     if(id.startsWith('mount:')){turn(+id.slice(6));return}
     if(s.order&&s.order.lit.has(id)){prereq(s.order.selected.id);return}
     if(s.fix&&id===s.choice)return;
@@ -74,7 +75,7 @@ window.mountWorkshop=(()=>{
   if(!bench.classList.contains('unavailable')){
    player=mountDrivePanel({el,bench,side,session:s,on,render,remember,viewer,view});
   }
-  const removed=F.off;
+  const removed=id=>(s.free||F).off(id);
   function row(id){
    const p=parts[id],hidden=removed(id),n=F.points(id).length,left=F.pending(id).length;
    const action=hidden?(F.blockers(id).length?'一键装回':'装回'):'一键拆除';
@@ -85,7 +86,7 @@ window.mountWorkshop=(()=>{
   }
   function fillList(){
    const list=$('.wlist',side),q=query.trim().toLowerCase();
-   const contents=layers.map((layer,i)=>{
+   const contents=s.free?ZXWorkshopModes.list(free,opened,q):layers.map((layer,i)=>{
     const ids=layer.ids.filter(id=>!q||normalize(layer.name+parts[id].name+parts[id].info).includes(normalize(q)));
     if(!ids.length)return '';
     const count=layer.ids.filter(removed).length,full=count===layer.ids.length,open=!!q||i===opened;
@@ -94,25 +95,27 @@ window.mountWorkshop=(()=>{
       <span>${full?ic('Check',16):pad(i+1)}</span>${layer.name}<small>${count} / ${layer.ids.length}</small>${q?'':ic('ChevronRight',16)}
      </button>
      ${open?`<div class="winside">
-      ${q?'':`<p>${layer.tip}</p><div class="layer-actions"><button class="wmain" data-w="batch" data-i="${i}">${ic(full?'RotateCcw':'Layers',17)}${full?'装回本层':'拆下本层'}<span>·</span>${full?count:layer.ids.length-count} 组</button>
-        <button data-w="only" data-id="${layer.ids.join(',')}">${ic('Eye',16)}只看本层</button></div>`}
+      ${q?'':`<p>${layer.tip}</p><button class="wmain" data-w="batch" data-i="${i}">${ic(full?'RotateCcw':'Layers',17)}${full?'装回本层':'拆下本层'}<span>·</span>${full?count:layer.ids.length-count} 组</button>`}
       ${ids.map(row).join('')}
      </div>`:''}
     </section>`;
    }).join('');
    const engineLink=!q||normalize('发动机总成 整机拆装 动力总成').includes(normalize(q));
-   list.innerHTML=((engineLink?order.entry():'')+contents)||'<p class="wempty">未找到相关部件，请尝试其他名称。</p>';
+   list.innerHTML=((!s.free&&engineLink?order.entry():'')+contents)||'<p class="wempty">未找到相关部件，请尝试其他名称。</p>';
    $('.wfind',side).classList.toggle('has',!!query);
   }
   function catalogue(){
+   const progress=s.free||F;
    side.innerHTML=`<div class="wheading">
     <div>${guide.tabs()}<div class="whistory">
-     <button data-w="undo" ${F.canUndo?'':'disabled'}>${ic('RotateCcw',15)}撤销</button>
-     <button data-w="reset" ${F.changed?'':'disabled'}>${ic('RefreshCw',15)}全部装回</button>
+     <button data-w="undo" ${progress.canUndo?'':'disabled'}>${ic('RotateCcw',15)}撤销</button>
+     <button data-w="reset" ${progress.changed?'':'disabled'}>${ic('RefreshCw',15)}全部装回</button>
     </div></div>
-    <div class="wprogress"><span>已拆 <strong>${s.removed.length}</strong> / ${total} 组</span><i style="--amount:${s.removed.length/total*100}%"></i></div>
+    <div class="wprogress"><span>已拆 <strong>${s.removed.length}</strong> / ${total} 组</span><i style="--amount:${s.removed.length/total*100}%"></i>
+      ${s.free&&s.removed.length<total?'<button data-w="take-all">全部拆下</button>':''}
+    </div>
     <label class="wfind">${ic('Search',17)}<input placeholder="搜索部件，如活塞、摇臂" value="${esc(query)}" aria-label="搜索三维部件"><button data-w="clear" aria-label="清空搜索">${ic('X',15)}</button></label>
-    ${custom.entry()}
+    <p class="mode-note">${s.free?'点模型直接拆下部件。点“只留”可拆掉其余部件。':'按连接顺序松开固定件，也可一键完成前置步骤。'}</p>
     </div><div class="wlist"></div>`;
    fillList();
    const list=$('.wlist',side);
@@ -127,19 +130,18 @@ window.mountWorkshop=(()=>{
    const matches=plate?.parts.filter(p=>p.num.split(/,\s*/).includes(a.num))||[];
    const target=matches.find(p=>p.cn.includes('熔岩红'))||matches[0];
    const link=a.links.find(it=>it.id===s.peer);
-   const fixed=!hidden&&F.points(a.id).length,blocked=s.waiting.length>0,locked=blocked||fixed&&F.pending(a.id).length;
+   const fixed=!s.free&&!hidden&&F.points(a.id).length,blocked=s.waiting.length>0,locked=blocked||fixed&&F.pending(a.id).length;
    const prior=s.trail.at(-1);
    side.innerHTML=`<div class="wback">
-     <button data-w="back">${ic('ArrowLeft',17)}${prior?'返回'+parts[prior].name:guiding()?(systems[s.guide]?.name||'系统导览'):'分层拆解'}</button>
+     <button data-w="back">${ic('ArrowLeft',17)}${prior?'返回'+parts[prior].name:guiding()?(systems[s.guide]?.name||'系统导览'):'部件目录'}</button>
      <span>${a.id==='engine'?'整机拆装':pad(a.layer+1)+' &nbsp; '+layers[a.layer].name}</span></div>
     <div class="wread">
-    <h2>${a.name}${hidden?`<small>${F.carried(a.id)?'随整机移出':a.id==='engine'&&!F.lifted?'已分解':'已拆下'}</small>`:''}</h2>
-    ${a.id==='engine'?'<div class="only-entry">'+custom.engineButton()+'</div>':''}
+    <h2>${a.name}${hidden?`<small>${!s.free&&F.carried(a.id)?'随整机移出':a.id==='engine'&&!F.lifted?'已分解':'已拆下'}</small>`:''}</h2>
     ${blocked?order.body():''}
     ${blocked?'':fixed?mounts.detail():'<p>'+a.info+'</p>'}
     <div class="wbuttons"><button class="wmain" data-w="remove" data-id="${a.id}" ${locked?'disabled title="请先完成上方步骤"':''}>${ic(hidden?'RotateCcw':'Layers',17)}${hidden?'装回此件':'拆下此件'}</button>
     ${locked&&!s.order?`<button data-w="quick-remove" class="fix-quick" data-id="${a.id}" title="同时处理前置部件和${a.name}">${ic('Layers2',17)}${hidden?'一键装回':'一键拆除'}</button>`:''}
-    <button data-w="solo" ${s.solo&&hidden?'disabled':''}>${ic(s.solo?'Motorbike':'Scan',18)}${s.solo?(hidden?'单件预览':'放回整车看'):'单独查看'}</button></div>
+    ${s.free?`<button data-w="keep" data-id="${a.id}">${ic('Eye',16)}只留此件</button>`:`<button data-w="solo" ${s.solo&&hidden?'disabled':''}>${ic(s.solo?'Motorbike':'Scan',18)}${s.solo?(hidden?'单件预览':'放回整车看'):'单独查看'}</button>`}</div>
     ${fixed||blocked?`<p class="fix-context">${a.info}</p>`:''}
     ${b?`<div class="wpair"><div><b>${b.name}</b><button data-w="leave" aria-label="退出配对">${ic('X',18)}</button></div>
      <p>${link.why}</p><button data-w="follow" data-id="${b.id}">查看${b.name}${ic('ArrowRight',15)}</button></div>`:''}
@@ -152,55 +154,76 @@ window.mountWorkshop=(()=>{
     </div>`;
   }
   function setSpread(value){
-   if(s.only)s.only.spread=value;
-   else if(s.peer)s.pairSpread=value;
+   if(s.peer)s.pairSpread=value;
    else s.spread=value;
    readSpread();viewer.refresh();
   }
   function readSpread(){
-   const value=Math.round((s.only?s.only.spread:s.peer?s.pairSpread:s.spread)*100);range.value=value;range.disabled=s.solo;
+   const value=Math.round((s.peer?s.pairSpread:s.spread)*100);range.value=value;range.disabled=s.solo;
    range.style.setProperty('--amount',(s.solo?0:value)+'%');
    if(s.solo)range.value=0;
    control('zero').textContent=(s.solo?0:value)+'%';control('zero').disabled=s.solo;
   }
-  function render(move=false){
+  function render(move=false,resetZoom=false){
    guide.prepare();order.prepare();mounts.prepare();player?.header();
-   const route=ZXDrive.active(s.drive)?s.drive.mode:s.only?'only/'+s.only.key:
-    s.choice==='engine'?'engine':s.guide===null?'':s.guide===-1?'systems':'system/'+(s.guide+1);
+   const place=s.guide===null?'':s.guide===-1?'systems':'system/'+(s.guide+1);
+   const route=ZXDrive.active(s.drive)?s.drive.mode:s.free?'free'+(place?'/'+place:''):s.choice==='engine'?'engine':place;
    const hash='#workshop'+(route?'/'+route:'');
    if(location.hash!==hash&&(location.hash||route))history.replaceState(history.state,'',hash);
-   side.ariaLabel=modeOn()?'工作原理':s.only?'自选部件':guiding()?'系统导览':'拆解部件';
+   side.ariaLabel=modeOn()?'工作原理':guiding()?'系统导览':'拆解部件';
    if(modeOn()&&player){
     player.panel();legend.innerHTML='';viewer.refresh();return;
    }
-   if(s.only)custom.show();else if(s.choice)detail();else if(guiding())guide.show();else catalogue();
+   if(s.choice)detail();else if(guiding())guide.show();else catalogue();
+   side.insertAdjacentHTML('afterbegin',ZXWorkshopModes.switcher(s.free));
    const a=parts[s.choice],b=parts[s.peer];
    const isolated=s.solo||b;
-   if(s.only)legend.innerHTML=custom.legend();
-   else if(s.fix)legend.innerHTML=mounts.legend();
+   if(s.fix)legend.innerHTML=mounts.legend();
    else if(s.order)legend.innerHTML=order.legend();
+   else if(a&&s.free&&!s.peer)legend.innerHTML=`<div class="wtray free-legend">
+    <span class="blue-dot">${a.name}</span><i></i>
+    <button data-w="keep" data-id="${a.id}">只留此件</button>
+    <button data-w="remove" data-id="${a.id}">${removed(a.id)?'装回':'拆下'}</button>
+    <button data-w="back" aria-label="取消选择">${ic('X',16)}</button></div>`;
    else if(a)legend.innerHTML=`<div class="wtray"><span${s.solo?'':' class="blue-dot"'}>${a.name}</span>${b?`${ic('ArrowLeftRight',15)}<span class="gold-dot">${b.name}</span>`:''}
     ${!isolated?`<i></i><button data-w="xray" aria-pressed="${s.xray}" title="透过遮挡看部件的位置">${ic('ScanLine',16)}透视定位</button>`:''}
     <button class="wfullremove" data-w="quick-remove" data-id="${a.id}">${removed(a.id)?'一键装回':'一键拆除'}</button>
     <button data-w="${isolated?'leave':'back'}" aria-label="${isolated?'返回整车':'取消选择'}">${isolated?'返回整车':ic('X',16)}</button></div>`;
    else if(s.removed.length===total)legend.innerHTML=`<p>${total} 组部件已全部拆下</p><button class="wmain" data-w="reset">${ic('RefreshCw',17)}全部装回</button>`;
-   else legend.innerHTML=guiding()?guide.legend():'';
+   else if(guiding())legend.innerHTML=guide.legend();
+   else legend.innerHTML=s.free&&free.changed?`<div class="wtray free-status"><span>剩余 ${total-s.removed.length} 组</span><i></i>
+     <button data-w="undo" ${free.canUndo?'':'disabled'}>${ic('RotateCcw',15)}撤销</button>
+     <button data-w="reset">全部装回</button></div>`:'';
    const help=$('.whelp',bench);
    if(!help.dataset.standard)help.dataset.standard=help.innerHTML;
-   help.innerHTML=s.order?'点编号查看前置部件 · 拖动旋转 · 双指缩放':s.fix?(s.closeFix?'点紧固件拆装 · 拖动旋转 · 双指缩放':'点编号拆下 · 点绿勾装回 · 双指缩放'):help.dataset.standard;
+   const canvas=$('canvas',stage);
+   if(canvas)canvas.ariaLabel='500RR 三维模型。拖动旋转，双指缩放，按住 Shift 拖动平移，'+(s.free&&!isolated?'点击拆下部件。':'点击选取。');
+   help.innerHTML=s.free&&!isolated?'拖动旋转 · 双指缩放 · 点部件拆下':s.order?'点编号查看前置部件 · 拖动旋转 · 双指缩放':s.fix?(s.closeFix?'点紧固件拆装 · 拖动旋转 · 双指缩放':'点编号拆下 · 点绿勾装回 · 双指缩放'):help.dataset.standard;
    readSpread();control('pan').setAttribute('aria-pressed',s.pan);
    stage.classList.toggle('pan',s.pan);
-   viewer.refresh(move);
+   viewer.refresh(move,resetZoom);
   }
   function remember(){
    guide.remember();
    const list=$('.wlist',side);
-   if(list){if(s.only)s.only.scroll=list.scrollTop;else scroll=list.scrollTop}
+   if(list)scroll=list.scrollTop;
   }
-  function deselect(){s.only=null;s.choice=s.peer=s.previewStep='';s.solo=s.xray=false;s.trail=[]}
-  function inspectOnly(key){
-   remember();deselect();s.guide=null;s.only=new ZXPartsView(key);
-   if(ZXDrive.active(s.drive)&&player)player.change('off');else render();
+  function deselect(){s.choice=s.peer=s.previewStep='';s.solo=s.xray=false;s.trail=[]}
+  function setMode(useFree){
+   if(useFree===!!s.free)return;
+   remember();
+   Object.assign(s.free?directories.free:directories.ordered,{opened,query,scroll,spread:s.spread});
+   const next=useFree?directories.free:directories.ordered;
+   opened=next.opened;query=next.query;scroll=next.scroll;s.spread=next.spread;
+   s.free=useFree?free:null;
+   deselect();
+  }
+  function freeJob(apply,fit=false){
+   if(!s.free)return;
+   remember();
+   apply();deselect();
+   if(fit)s.spread=0;
+   render(!fit,fit);
    if(innerWidth<=850&&window.scrollY>100)bench.scrollIntoView({block:'start'});
   }
   function directory(index){
@@ -210,9 +233,9 @@ window.mountWorkshop=(()=>{
   function select(id,viaList=false,n,trail=[]){
    remember();deselect();s.trail=trail;
    if(id){
-    const blocked=F.blockers(id).length>0;
-    s.choice=id;mounts.start(id,n);s.solo=removed(id)&&!blocked;s.xray=blocked||viaList&&!s.solo;
-    if(!viaList&&!query&&!guiding()){opened=parts[id].layer;scroll=0}
+    const blocked=!s.free&&F.blockers(id).length>0;
+    s.choice=id;if(!s.free)mounts.start(id,n);s.solo=removed(id)&&!blocked;s.xray=blocked||viaList&&!s.solo;
+    if(!viaList&&!query&&!guiding()){opened=s.free?ZXFreeAssembly.groups.findIndex(g=>g.ids.includes(id)):parts[id].layer;scroll=0}
    }
    render();
    if(innerWidth<=850&&window.scrollY>100)bench.scrollIntoView({block:'start'});
@@ -224,7 +247,7 @@ window.mountWorkshop=(()=>{
    select(id||'',true,null,stack);
   }
   function leave(){
-   if(removed(s.choice)&&!F.blockers(s.choice).length)deselect();
+   if(removed(s.choice)&&(s.free||!F.blockers(s.choice).length))deselect();
    else{s.solo=false;s.peer=''}
    render();
   }
@@ -246,6 +269,7 @@ window.mountWorkshop=(()=>{
    refreshPoint();
   }
   function modify(ids,take,i,quick=false,reset=false,stay=false){
+   if(s.free){freeJob(()=>free.modify(ids,take));return}
    remember();
    const current=s.choice,trail=s.trail.slice();
    if(!F.modify(ids,take,{opened,scroll,current,trail:s.trail.slice()},quick,reset))return;
@@ -282,7 +306,6 @@ window.mountWorkshop=(()=>{
    control('expand').ariaLabel=control('expand').title=full?'收起视图':'展开视图';
   }
   function search(value){
-   if(s.only){s.only.query=value;s.only.scroll=0;custom.fill();return}
    if(guiding()){s.guideQuery=value;guide.fill();$('.g-list',side).scrollTop=0;return}
    query=value;scroll=0;fillList();$('.wlist',side).scrollTop=0;
   }
@@ -291,16 +314,21 @@ window.mountWorkshop=(()=>{
    const {w,id,i}=button.dataset;
    switch(w){
     case 'layers':directory(null);break;
-    case 'only':inspectOnly(id);break;
-    case 'only-layer':{
-     const v=s.only;
-     v.open=v.query||v.open!==+i?+i:-1;
-     v.scroll=v.open<0?$('.only-list',side).scrollTop:null;
-     if(v.query){v.query='';render()}else custom.fill();
+    case 'ordered':case 'free':{
+     if(!!s.free===(w==='free'))break;
+     setMode(w==='free');render();
      break;
     }
-    case 'only-hide':remember();s.only.toggle([id]);render();break;
-    case 'only-cancel':s.only.picked='';legend.innerHTML=custom.legend();viewer.recolor();break;
+    case 'keep':{
+     const ids=id.split(',');
+     if(guiding())s.guide=null;
+     freeJob(()=>free.keep(ids),true);break;
+    }
+    case 'free-toggle':{
+     const ids=id.split(',');
+     freeJob(()=>free.modify(ids,!ids.every(removed)));break;
+    }
+    case 'take-all':freeJob(()=>free.modify(Object.keys(ASSEMBLY.parts),true),true);break;
     case 'systems':directory(-1);break;
     case 'system':directory(+i);
      if(innerWidth<=850)(button.closest('.g-pins')?side:bench).scrollIntoView({block:'start'});
@@ -345,6 +373,7 @@ window.mountWorkshop=(()=>{
     case 'quick-remove':case 'remove':modify([id],!removed(id),null,w==='quick-remove'||button.hasAttribute('data-quick'));break;
     case 'batch':{const ids=layers[+i].ids;modify(ids,!ids.every(removed),+i,true);break}
     case 'undo':{
+     if(s.free){freeJob(()=>free.undo());break}
      const prev=F.undo();if(!prev)break;
      if(prev.opened!=null){
       deselect();opened=prev.opened;scroll=prev.scroll;
@@ -356,7 +385,9 @@ window.mountWorkshop=(()=>{
      else refreshPoint();
      break;
     }
-    case 'reset':query='';s.spread=0;modify(s.removed,false,0,false,true);break;
+    case 'reset':
+     if(s.free){freeJob(()=>free.reset(),true);break}
+     query='';s.spread=0;modify(s.removed,false,0,false,true);break;
     case 'choose':select(id,true);break;
     case 'xray':s.xray=!s.xray;render();break;
     case 'back':back();break;
@@ -368,11 +399,6 @@ window.mountWorkshop=(()=>{
   });
   on(el,'input',e=>{
    if(e.target===range)setSpread(+range.value/100);
-   else if(e.target.matches('.only-list input')){
-    const {part,group}=e.target.dataset,keyboard=e.target.matches(':focus-visible');
-    remember();s.only.toggle(part?[part]:layers[+group].ids);render();
-    if(keyboard)$(part?'[data-part="'+part+'"]':'[data-group="'+group+'"]',side).focus({preventScroll:true});
-   }
    else if(e.target.matches('.wfind input'))search(e.target.value);
   });
   on(view,'change',()=>view.value==='0'?viewer.orient():viewer.orient(...views[+view.value].slice(1)));
@@ -382,9 +408,6 @@ window.mountWorkshop=(()=>{
     if(bench.classList.contains('wfull'))expand();
     else if(modeOn()&&s.drive.inspect)player.inspect('');
     else if(ZXDrive.active(s.drive))player.change('off');
-    else if(s.only?.picked)control('only-cancel').click();
-    else if(s.only?.query)control('clear').click();
-    else if(s.only)directory(null);
     else if(s.fix&&s.closeFix){s.closeFix=false;render()}
     else if(s.peer||s.solo)leave();
     else if(s.choice)back();
@@ -397,10 +420,17 @@ window.mountWorkshop=(()=>{
    }
   });
   function navigate(key,number,n){
-   if(key==='only'){
-    if(s.only&&s.only.key===number&&!ZXDrive.active(s.drive))render();else inspectOnly(number);
+   if(key==='free'||key==='only'){
+    setMode(true);
+    if(key==='only'){
+     s.free=free=new ZXFreeAssembly(number);
+     opened=-1;query='';scroll=0;s.spread=0;
+    }
+    const group=number==='system'&&systems[Number(n)-1]?Number(n)-1:number==='systems'?-1:null;
+    directory(group);
    }else if(key==='engine')navigate('locate','engine',n);
    else if(key==='locate'&&Object.hasOwn(parts,number)){
+    setMode(false);
     const trail=s.choice===number?s.trail.slice():[];
     directory(null);select(number,true,n,trail);
    }else if(key==='layers')directory(null);
