@@ -20,7 +20,7 @@ window.ZXFreeAssembly=(()=>{
      const keep=new Set(expand((key||'').split(',')));
      this.removed=key==='none'?all:keep.size?all.filter(id=>!keep.has(id)):[];
      // Keep the whole-bike camera steady while peeling off individual parts.
-     // After 'keep' or an empty start, frame just the remaining assemblies.
+     // After a batch edit or an empty start, frame the remaining assemblies.
      this.fit=this.removed.length>0;
      this.history=[];
      this.selected=null;
@@ -36,9 +36,12 @@ window.ZXFreeAssembly=(()=>{
        else this.selected.add(id);
      }
    }
-   keepSelection(){
+   invertSelection(){
+     if(this.selecting)this.selected=new Set(all.filter(id=>!this.selected.has(id)));
+   }
+   applySelection(take){
      if(!this.selected?.size)return false;
-     const changed=this.keep([...this.selected]);
+     const changed=this.modify([...this.selected],take,true);
      this.cancelSelection();
      return changed;
    }
@@ -53,14 +56,10 @@ window.ZXFreeAssembly=(()=>{
      this.removed=next;
      return true;
    }
-   modify(ids,take){
+   modify(ids,take,fit=this.fit){
      const next=new Set(this.removed);
      for(const id of expand(ids))if(take)next.add(id);else next.delete(id);
-     return this.replace([...next]);
-   }
-   keep(ids){
-     const selected=new Set(expand(ids));
-     return this.replace(all.filter(id=>!selected.has(id)),true);
+     return this.replace([...next],fit);
    }
    reset(){return this.replace([])}
    undo(){
@@ -75,35 +74,39 @@ window.ZXWorkshopModes=(()=>{
  const {parts}=ASSEMBLY,{groups}=ZXFreeAssembly;
  function switcher(free){
    return `<div class="wmode" role="group" aria-label="拆解模式">
-     <button data-w="ordered" aria-pressed="${!free}">${ic('ListTree',17)}循序拆解</button>
      <button data-w="free" aria-pressed="${!!free}">${ic('Boxes',17)}自由拆解</button>
+     <button data-w="ordered" aria-pressed="${!free}">${ic('ListTree',17)}循序拆解</button>
    </div>`;
  }
- function actions(ids,name,gone){
-   const key=ids.join(','),label=gone?'装回':'拆下';
-   return `<button data-w="keep" data-id="${key}" aria-label="只留${name}">只留</button>
-     <button data-w="free-toggle" data-id="${key}" aria-label="${label+name}">${label}</button>`;
+ function actions(free,ids,name){
+   const key=ids.join(','),off=ids.filter(id=>free.off(id)).length;
+   return `<button data-w="free-take" data-id="${key}" aria-label="拆下${name}" ${off===ids.length?'disabled':''}>拆下</button>
+     <button data-w="free-restore" data-id="${key}" aria-label="装回${name}" ${off?'':'disabled'}>装回</button>`;
  }
- function picker(name,ids,i,open){
+ function picker(free,name,ids,i,open){
    const group=ids.length>1;
+   const status=ids.every(id=>free.off(id))?'<em>已拆下</em>':'';
    return `<div class="pick-line${i==null?' pick-part':''}">
-     <label><input type="checkbox" data-pick="${ids.join(',')}" aria-label="${name}">${name}${group?'<small></small>':''}</label>
+     <label><input type="checkbox" data-pick="${ids.join(',')}" aria-label="${name}">${name}${status}${group?'<small></small>':''}</label>
      ${group?`<button data-w="layer" data-i="${i}" aria-expanded="${open}" aria-label="${open?'收起':'展开'}${name}">${ic('ChevronRight',17)}</button>`:''}
    </div>`;
  }
- function syncSelection(root,selected){
+ function syncSelection(root,free){
+   const {selected}=free;
    for(const box of root.querySelectorAll('[data-pick]')){
      const ids=box.dataset.pick.split(','),n=ids.filter(id=>selected.has(id)).length;
      box.checked=n===ids.length;
      box.indeterminate=n>0&&!box.checked;
-     if(ids.length>1)box.nextElementSibling.textContent=n+'/'+ids.length;
+     if(ids.length>1)box.parentElement.querySelector('small').textContent=n+'/'+ids.length;
    }
    for(const el of root.querySelectorAll('.pick-count'))el.textContent='已选 '+selected.size+' 组';
-   for(const button of root.querySelectorAll('[data-w="apply-selection"]'))button.disabled=!selected.size;
+   const off=[...selected].filter(id=>free.off(id)).length;
+   for(const button of root.querySelectorAll('[data-w="take-selection"]'))button.disabled=off===selected.size;
+   for(const button of root.querySelectorAll('[data-w="restore-selection"]'))button.disabled=!off;
    const summary=root.querySelector('.pick-summary');
    const names=groups.flatMap(({name,ids})=>ids.every(id=>selected.has(id))?[name]:ids.filter(id=>selected.has(id)).map(id=>parts[id].name));
    summary.title=names.join('、');
-   summary.textContent=summary.title||'勾选要保留的分组或单件，也可点选模型。';
+   summary.textContent=summary.title||'勾选分组或单件，再点“拆下”或“装回”。';
  }
  function list(free,opened,query){
    const q=normalize(query);
@@ -115,29 +118,29 @@ window.ZXWorkshopModes=(()=>{
      if(!rows.length)return '';
      const n=ids.filter(id=>free.off(id)).length,gone=n===ids.length,open=!!q||i===opened;
      if(free.selecting)return `<section class="wlayer${open&&ids.length>1?' opened':''}">
-       ${picker(name,ids,i,open)}
-       ${open&&ids.length>1?rows.map(id=>picker(parts[id].name,[id])).join(''):''}
+       ${picker(free,name,ids,i,open)}
+       ${open&&ids.length>1?rows.map(id=>picker(free,parts[id].name,[id])).join(''):''}
      </section>`;
      if(ids.length===1)return `<section class="wlayer free-group${gone?' taken':''}"><div class="free-line">
        <button class="wsummary" data-w="choose" data-id="${ids[0]}">${ic(gone?'EyeOff':'Box',15)}${name}</button>
-       ${actions(ids,name,gone)}
+       ${actions(free,ids,name)}
      </div></section>`;
      return `<section class="wlayer free-group${open?' opened':''}${gone?' taken':''}">
        <div class="free-line">
          <button class="wsummary" data-w="layer" data-i="${i}" aria-expanded="${open}">
            ${q?'':ic('ChevronRight',15)}${name}<small>${n}/${ids.length}</small>
          </button>
-         ${actions(ids,name,gone)}
+         ${actions(free,ids,name)}
        </div>
        ${open?rows.map(id=>{
           const hidden=free.off(id);
           return `<div class="free-line free-part${hidden?' gone':''}">
             <button data-w="choose" data-id="${id}">${ic(hidden?'EyeOff':'Box',15)}${parts[id].name}</button>
-            ${actions([id],parts[id].name,hidden)}
+            ${actions(free,[id],parts[id].name)}
           </div>`;
        }).join(''):''}
      </section>`;
    }).join('');
  }
- return {switcher,list,syncSelection};
+ return {switcher,list,syncSelection,actions};
 })();

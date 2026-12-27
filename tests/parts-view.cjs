@@ -70,7 +70,13 @@ assert.equal(free.selecting,false);
 free.startSelection();
 assert.equal(free.selecting,true);
 assert.deepEqual(free.selected,new Set());
-assert.equal(free.keepSelection(),false);
+free.invertSelection();
+assert.deepEqual(free.selected,new Set(all));
+free.invertSelection();
+assert.deepEqual(free.selected,new Set());
+assert.equal(free.applySelection(true),false);
+assert.equal(free.selecting,true);
+assert.equal(free.applySelection(false),false);
 assert.equal(free.selecting,true);
 free.toggleSelection(['frame','pistons']);
 free.cancelSelection();
@@ -79,9 +85,7 @@ assert.ok(free.selected==null);
 check(free,[]);
 assert.equal(free.canUndo,false);
 
-// Check a whole engine, remove one child, then recheck its partially selected group.
-// The frame and the pistons were already off the bike when selection began.
-free.modify(['frame','pistons'],true);
+// Check a whole engine, uncheck one child, then recheck the partial group.
 free.startSelection();
 assert.deepEqual(free.selected,new Set());
 free.toggleSelection(['frame','frame']);
@@ -95,18 +99,39 @@ free.toggleSelection(engine);
 assert.deepEqual(free.selected,new Set(['frame']));
 free.toggleSelection([...engine,'pistons']);
 assert.equal(free.selected.size,20);
-check(free,['frame','pistons']);
-assert.ok(free.keepSelection());
+// Inverting the selection and removing the other 61 groups leaves the engine and frame.
+const rest=outside.filter(id=>id!=='frame');
+free.invertSelection();
+assert.deepEqual(free.selected,new Set(rest));
+assert.equal(free.selected.size,61);
+check(free,[]);
+assert.equal(free.canUndo,false);
+assert.ok(free.applySelection(true));
 assert.equal(free.selecting,false);
 assert.ok(free.selected==null);
-check(free,outside.filter(id=>id!=='frame'));
-// Selecting the same contents again must not consume a second undo step.
-free.startSelection();
-free.toggleSelection(['engine','frame']);
-assert.equal(free.keepSelection(),false);
-assert.equal(free.selecting,false);
+check(free,rest);
 free.undo();
-check(free,['frame','pistons']);
+check(free,[]);
+assert.equal(free.canUndo,false);
+
+// Mixed selections change only the applicable members, in a single undo step.
+// Reapplying the same action closes selection without adding to the history.
+const partial=['sideL','frame','pistons'];
+free.modify(partial,true);
+for(const take of [true,false]){
+ const result=take?['sideL','frame',...engine]:['sideL'];
+ for(let pass=0;pass<2;pass++){
+  free.startSelection();
+  free.toggleSelection(['engine','frame']);
+  assert.deepEqual(free.selected,new Set([...engine,'frame']));
+  free.applySelection(take);
+  assert.equal(free.selecting,false);
+  assert.ok(free.selected==null);
+  check(free,result);
+ }
+ free.undo();
+ check(free,partial);
+}
 free.undo();
 check(free,[]);
 assert.equal(free.canUndo,false);
@@ -125,20 +150,17 @@ check(free,[]);
 free.undo();
 check(free,engine);
 
-// Keeping a group restores any of its missing pieces in the same operation.
-free.keep(['engine']);
-check(free,outside);
-free.modify(['crankcase','coverR'],true);
-check(free,[...outside,'crankcase','coverR']);
-free.keep(['pistons','rods','frame']);
-check(free,all.filter(id=>!['pistons','rods','frame'].includes(id)));
+// Inversion includes already detached groups and supports reassembly from empty.
+free.startSelection();
+free.invertSelection();
+assert.deepEqual(free.selected,new Set(all));
+free.applySelection(true);
+check(free,all);
+free.startSelection();
+free.toggleSelection(['engine','frame']);
+free.applySelection(false);
+check(free,rest);
 free.undo();
-check(free,[...outside,'crankcase','coverR']);
-free.undo();
-check(free,outside);
-free.undo();
-check(free,engine);
-free.modify(all,true);
 check(free,all);
 free.reset();
 check(free,[]);

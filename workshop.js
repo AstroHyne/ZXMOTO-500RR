@@ -2,10 +2,10 @@
 window.mountWorkshop=(()=>{
  const F=ZXFixings,{layers}=ASSEMBLY,parts=ZXOrder.names,total=Object.keys(ASSEMBLY.parts).length;
  let free=new ZXFreeAssembly();
- const s={free:null,guide:null,guideQuery:'',guideMarks:true,guideXray:true,guideScroll:{},drive:ZXDrive.create(),get removed(){return (this.free||F).removed},pointIndex:0,trail:[],spread:0,pairSpread:0,xray:false,choice:'',peer:'',solo:false,pan:false,
+ const s={free,guide:null,guideQuery:'',guideMarks:true,guideXray:true,guideScroll:{},drive:ZXDrive.create(),get removed(){return (this.free||F).removed},pointIndex:0,trail:[],spread:0,pairSpread:0,xray:false,choice:'',peer:'',solo:false,pan:false,
    camera:{yaw:-.57,elevation:.185,zoom:1,panX:0,panY:0}};
- let opened=0,query='',scroll=0;
- const directories={ordered:{},free:{opened:-1,query:'',scroll:0,spread:0}};
+ let opened=-1,query='',scroll=0;
+ const directories={free:{},ordered:{opened:0,query:'',scroll:0,spread:0}};
  return function(root,lesson,section,occurrence){
   const abort=new AbortController();
   const on=(element,name,fn)=>element.addEventListener(name,fn,{signal:abort.signal});
@@ -56,7 +56,6 @@ window.mountWorkshop=(()=>{
    viewer=bikeViewer(stage,s,{project,tick:()=>player?.tick(),throttle:x=>player?.throttle(x),brake:(key,x)=>player?.brake(key,x),shift:dir=>player?.shift(dir),camera,choose:id=>{
     if(modeOn()){player.inspect(id);return}
     if(s.free?.selecting){if(id)toggleSelection([id]);return}
-    if(s.free&&!s.solo&&!s.peer&&id){freeJob(()=>free.modify([id],true));return}
     if(id.startsWith('mount:')){turn(+id.slice(6));return}
     if(s.order&&s.order.lit.has(id)){prereq(s.order.selected.id);return}
     if(s.fix&&id===s.choice)return;
@@ -103,16 +102,18 @@ window.mountWorkshop=(()=>{
    }).join('');
    list.innerHTML=contents||'<p class="wempty">未找到相关部件，请尝试其他名称。</p>';
    $('.wfind',side).classList.toggle('has',!!query);
-   if(s.free?.selecting)ZXWorkshopModes.syncSelection(el,free.selected);
+   if(s.free?.selecting)ZXWorkshopModes.syncSelection(el,free);
   }
   function selectionActions(){
-   return `<span class="pick-count" aria-live="polite">已选 ${free.selected.size} 组</span>
-     <button data-w="cancel-selection">取消</button>
-     <button data-w="apply-selection" title="拆下其余部件" ${free.selected.size?'':'disabled'}>只留所选</button>`;
+   return `<span class="pick-count" aria-live="polite"></span>
+     <button data-w="invert-selection" title="反选整车部件，包括搜索结果以外的部件">反选</button>
+     <button data-w="take-selection" disabled>拆下</button>
+     <button data-w="restore-selection" disabled>装回</button>
+     <button data-w="cancel-selection">取消</button>`;
   }
   function toggleSelection(ids){
    free.toggleSelection(ids);
-   ZXWorkshopModes.syncSelection(el,free.selected);
+   ZXWorkshopModes.syncSelection(el,free);
    viewer.refresh();
   }
   function catalogue(){
@@ -129,7 +130,7 @@ window.mountWorkshop=(()=>{
       ${s.free&&s.removed.length<total?'<button data-w="take-all">全部拆下</button>':''}
     </div>
     ${s.free?`<div class="free-find">${find}<button data-w="multi">${ic('Check',16)}多选</button></div>`:find}
-    <p class="mode-note">${s.free?'点模型直接拆下部件。点“多选”可同时保留多件。':'按连接顺序松开固定件，也可一键完成前置步骤。'}</p>`}
+    <p class="mode-note">${s.free?'点选部件查看详情，可按任意顺序拆装。':'按连接顺序松开固定件，也可一键完成前置步骤。'}</p>`}
     </div><div class="wlist${s.free?.selecting?' pick-list':''}"></div>`;
    fillList();
    const list=$('.wlist',side);
@@ -153,9 +154,9 @@ window.mountWorkshop=(()=>{
     <h2>${a.name}${hidden?`<small>${!s.free&&F.carried(a.id)?'随整机移出':a.id==='engine'&&!F.lifted?'已分解':'已拆下'}</small>`:''}</h2>
     ${blocked?order.body():''}
     ${blocked?'':fixed?mounts.detail():'<p>'+a.info+'</p>'}
-    <div class="wbuttons"><button class="wmain" data-w="remove" data-id="${a.id}" ${locked?'disabled title="请先完成上方步骤"':''}>${ic(hidden?'RotateCcw':'Layers',17)}${hidden?'装回此件':'拆下此件'}</button>
+    <div class="wbuttons"><button class="wmain" data-w="remove" data-id="${a.id}" ${locked?'disabled title="请先完成上方步骤"':''}>${ic(hidden?'RotateCcw':'Layers',17)}${hidden?'装回此件':s.free?'拆除此件':'拆下此件'}</button>
     ${locked&&!s.order?`<button data-w="quick-remove" class="fix-quick" data-id="${a.id}" title="同时处理前置部件和${a.name}">${ic('Layers2',17)}${hidden?'一键装回':'一键拆除'}</button>`:''}
-    ${s.free?`<button data-w="keep" data-id="${a.id}">${ic('Eye',16)}只留此件</button>`:`<button data-w="solo" ${s.solo&&hidden?'disabled':''}>${ic(s.solo?'Motorbike':'Scan',18)}${s.solo?(hidden?'单件预览':'放回整车看'):'单独查看'}</button>`}</div>
+    <button data-w="solo" ${s.solo&&hidden?'disabled':''}>${ic(s.solo?'Motorbike':'Scan',18)}${s.solo?(hidden?'单件预览':'放回整车看'):'单独查看'}</button></div>
     ${fixed||blocked?`<p class="fix-context">${a.info}</p>`:''}
     ${b?`<div class="wpair"><div><b>${b.name}</b><button data-w="leave" aria-label="退出配对">${ic('X',18)}</button></div>
      <p>${link.why}</p><button data-w="follow" data-id="${b.id}">查看${b.name}${ic('ArrowRight',15)}</button></div>`:''}
@@ -181,40 +182,37 @@ window.mountWorkshop=(()=>{
   function render(move=false,resetZoom=false){
    guide.prepare();order.prepare();mounts.prepare();player?.header();
    const place=s.guide===null?'':s.guide===-1?'systems':'system/'+(s.guide+1);
-   const route=ZXDrive.active(s.drive)?s.drive.mode:s.free?'free'+(place?'/'+place:''):s.choice==='engine'?'engine':place;
+   const mode=s.free?'free':'ordered';
+   const route=ZXDrive.active(s.drive)?s.drive.mode:s.choice==='engine'?'engine':mode+(place?'/'+place:'');
    const hash='#workshop'+(route?'/'+route:'');
-   if(location.hash!==hash&&(location.hash||route))history.replaceState(history.state,'',hash);
+   if(location.hash!==hash)history.replaceState(history.state,'',hash);
    side.ariaLabel=modeOn()?'工作原理':guiding()?'系统导览':'拆解部件';
    if(modeOn()&&player){
     s.free?.cancelSelection();
     player.panel();legend.innerHTML='';viewer.refresh();return;
    }
-   if(s.choice)detail();else if(guiding())guide.show();else catalogue();
-   side.insertAdjacentHTML('afterbegin',ZXWorkshopModes.switcher(s.free));
    const a=parts[s.choice],b=parts[s.peer];
    const isolated=s.solo||b;
    if(s.free?.selecting)legend.innerHTML=`<div class="wtray pick-actions">${selectionActions()}</div>`;
    else if(s.fix)legend.innerHTML=mounts.legend();
    else if(s.order)legend.innerHTML=order.legend();
-   else if(a&&s.free&&!s.peer)legend.innerHTML=`<div class="wtray free-legend">
-    <span class="blue-dot">${a.name}</span><i></i>
-    <button data-w="keep" data-id="${a.id}">只留此件</button>
-    <button data-w="remove" data-id="${a.id}">${removed(a.id)?'装回':'拆下'}</button>
-    <button data-w="back" aria-label="取消选择">${ic('X',16)}</button></div>`;
    else if(a)legend.innerHTML=`<div class="wtray"><span${s.solo?'':' class="blue-dot"'}>${a.name}</span>${b?`${ic('ArrowLeftRight',15)}<span class="gold-dot">${b.name}</span>`:''}
     ${!isolated?`<i></i><button data-w="xray" aria-pressed="${s.xray}" title="透过遮挡看部件的位置">${ic('ScanLine',16)}透视定位</button>`:''}
-    <button class="wfullremove" data-w="quick-remove" data-id="${a.id}">${removed(a.id)?'一键装回':'一键拆除'}</button>
+    ${s.free?`<button class="free-confirm" data-w="remove" data-id="${a.id}">${removed(a.id)?'装回此件':'拆除此件'}</button>`:
+      `<button class="wfullremove" data-w="quick-remove" data-id="${a.id}">${removed(a.id)?'一键装回':'一键拆除'}</button>`}
     <button data-w="${isolated?'leave':'back'}" aria-label="${isolated?'返回整车':'取消选择'}">${isolated?'返回整车':ic('X',16)}</button></div>`;
    else if(s.removed.length===total)legend.innerHTML=`<p>${total} 组部件已全部拆下</p><button class="wmain" data-w="reset">${ic('RefreshCw',17)}全部装回</button>`;
    else if(guiding())legend.innerHTML=guide.legend();
    else legend.innerHTML=s.free&&free.changed?`<div class="wtray free-status"><span>剩余 ${total-s.removed.length} 组</span><i></i>
      <button data-w="undo" ${free.canUndo?'':'disabled'}>${ic('RotateCcw',15)}撤销</button>
      <button data-w="reset">全部装回</button></div>`:'';
+   if(s.choice)detail();else if(guiding())guide.show();else catalogue();
+   side.insertAdjacentHTML('afterbegin',ZXWorkshopModes.switcher(s.free));
    const help=$('.whelp',bench);
    if(!help.dataset.standard)help.dataset.standard=help.innerHTML;
    const canvas=$('canvas',stage);
-   if(canvas)canvas.ariaLabel='500RR 三维模型。拖动旋转，双指缩放，按住 Shift 拖动平移，'+(s.free?.selecting?'点击选择或取消保留。':s.free&&!isolated?'点击拆下部件。':'点击选取。');
-   help.innerHTML=s.free?.selecting?'点选要保留的部件 · 再点取消选择':s.free&&!isolated?'拖动旋转 · 双指缩放 · 点部件拆下':s.order?'点编号查看前置部件 · 拖动旋转 · 双指缩放':s.fix?(s.closeFix?'点紧固件拆装 · 拖动旋转 · 双指缩放':'点编号拆下 · 点绿勾装回 · 双指缩放'):help.dataset.standard;
+   if(canvas)canvas.ariaLabel='500RR 三维模型。拖动旋转，双指缩放，按住 Shift 拖动平移，'+(s.free?.selecting?'点击选中或取消选中部件。':s.free?'点击部件查看详情。':'点击选取。');
+   help.innerHTML=s.free?.selecting?'点选部件 · 再点取消选择':s.order?'点编号查看前置部件 · 拖动旋转 · 双指缩放':s.fix?(s.closeFix?'点紧固件拆装 · 拖动旋转 · 双指缩放':'点编号拆下 · 点绿勾装回 · 双指缩放'):help.dataset.standard;
    readSpread();control('pan').setAttribute('aria-pressed',s.pan);
    stage.classList.toggle('pan',s.pan);
    viewer.refresh(move,resetZoom);
@@ -342,18 +340,16 @@ window.mountWorkshop=(()=>{
      if(innerWidth<=850)side.scrollIntoView({block:'start'});
      break;
     case 'cancel-selection':remember();free.cancelSelection();render();break;
-    case 'apply-selection':
-     if(free.selected?.size)freeJob(()=>free.keepSelection(),true);
+    case 'invert-selection':
+     free.invertSelection();
+     if(query){$('.wfind input',side).value='';search('')}
+     else ZXWorkshopModes.syncSelection(el,free);
+     viewer.refresh();break;
+    case 'take-selection':case 'restore-selection':
+     if(free.selected?.size)freeJob(()=>free.applySelection(w==='take-selection'),true);
      break;
-    case 'keep':{
-     const ids=id.split(',');
-     if(guiding())s.guide=null;
-     freeJob(()=>free.keep(ids),true);break;
-    }
-    case 'free-toggle':{
-     const ids=id.split(',');
-     freeJob(()=>free.modify(ids,!ids.every(removed)));break;
-    }
+    case 'free-take':case 'free-restore':
+     freeJob(()=>free.modify(id.split(','),w==='free-take'));break;
     case 'take-all':freeJob(()=>free.modify(Object.keys(ASSEMBLY.parts),true),true);break;
     case 'systems':directory(-1);break;
     case 'system':directory(+i);
@@ -419,7 +415,7 @@ window.mountWorkshop=(()=>{
     case 'back':back();break;
     case 'leave':leave();break;
     case 'pair':if(innerWidth<=850)bench.scrollIntoView({block:'start'});s.pairSpread=0;s.peer=id===s.peer?'':id;s.solo=!s.peer&&removed(s.choice);render();break;
-    case 'follow':{const old=s.choice;s.choice=id;s.peer=old;mounts.start(id);render();break}
+    case 'follow':{const old=s.choice;s.choice=id;s.peer=old;if(!s.free)mounts.start(id);render();break}
     case 'solo':if(innerWidth<=850)bench.scrollIntoView({block:'start'});s.solo=!s.solo;s.peer='';render();break;
    }
   });
@@ -450,8 +446,8 @@ window.mountWorkshop=(()=>{
    }
   });
   function navigate(key,number,n){
-   if(key==='free'||key==='only'){
-    setMode(true);
+   if(key==='free'||key==='ordered'||key==='only'){
+    setMode(key!=='ordered');
     if(key==='only'){
      s.free=free=new ZXFreeAssembly(number);
      opened=-1;query='';scroll=0;s.spread=0;
@@ -473,7 +469,8 @@ window.mountWorkshop=(()=>{
   // Browser Back can restore the system URL while inspecting a specific
   // component. Keep the selected part and its connection on that return.
   const sameGuide=lesson==='systems'&&s.guide===-1||lesson==='system'&&s.guide===Number(section)-1;
-  if(sameGuide&&!ZXDrive.active(s.drive))render();else navigate(lesson,section,occurrence);
+  const sameMode=lesson===(s.free?'free':'ordered')&&(section==='systems'?s.guide===-1:section==='system'?s.guide===Number(occurrence)-1:s.guide===null);
+  if((sameGuide||sameMode)&&!ZXDrive.active(s.drive))render();else navigate(lesson,section,occurrence);
   const destroy=()=>{remember();abort.abort();player?.cleanup();viewer.destroy()};
   destroy.navigate=navigate;
   return destroy;
