@@ -1,0 +1,55 @@
+name: Publish ZXMOTO 500RR
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: publish-zxmoto-500rr
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check the model and build the standalone page
+        run: |
+          set -euo pipefail
+          for file in *.js; do node --check "$file"; done
+          for test in tests/*.cjs; do node "$test"; done
+          node build-offline.mjs
+          node tests/check-bundle.mjs
+      - name: Publish the tested HTML and its source revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh auth setup-git
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          parent=()
+          if test -n "$(git ls-remote origin refs/heads/site)"; then
+            git fetch --depth=1 origin refs/heads/site
+            parent=(-p "$(git rev-parse FETCH_HEAD)")
+          fi
+          if [ "$(git ls-remote origin refs/heads/main | cut -f1)" != "$GITHUB_SHA" ]; then
+            echo "A newer main revision is available. Skipping this build."
+            exit 0
+          fi
+          page=$(git hash-object -w '500RR-机械图鉴.html')
+          revision=$(echo "$GITHUB_SHA" | git hash-object -w --stdin)
+          tree=$(printf '100644 blob %s\tZXMOTO-500RR.html\n100644 blob %s\tREVISION\n' "$page" "$revision" | git mktree)
+          commit=$(git commit-tree "$tree" "${parent[@]}" -m "Build from $GITHUB_SHA")
+          git push origin "$commit:refs/heads/site"

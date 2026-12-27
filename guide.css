@@ -1,0 +1,108 @@
+/* Two ways to browse one workshop. */
+.wtitle .model img{width:100%;height:auto}
+.wview :is(.b-entry,.t-entry){letter-spacing:.01em;line-height:1.2;white-space:nowrap;color:#184eab;font-weight:600}
+.g-tabs{display:flex;align-items:center;gap:12px}
+.g-tabs button{padding:3px 0;font-size:16px;font-weight:550;color:#697381;white-space:nowrap}
+.g-tabs button+button:before{content:'';height:15px;border-left:1px solid #d6dbe2;margin-right:5px}
+.g-tabs [aria-pressed=true]{color:#171d25;font-weight:700}
+.g-tabs [aria-pressed=false]:hover,.g-photo:hover,.g-diagram:hover{color:var(--blue)}
+.wheading .whistory{gap:11px}
+.whistory button,.g-photo{white-space:nowrap}
+.g-photo,.g-diagram{font-size:13px;gap:5px;color:#2559a8;line-height:1.45}
+.g-list{--gap:var(--pad);padding:4px var(--gap) 28px;overflow:auto;flex:1;scrollbar-width:thin;scrollbar-color:#cbd0d8 transparent}
+.g-list .system{width:100%;text-align:left;min-height:78px;height:clamp(78px,8.5vh,104px)}
+.g-list .system:hover:before{background:var(--pale)}
+.g-list .system strong{font-size:15px}
+.g-list .system.glow :is(strong,i,svg){color:var(--blue)}
+.g-list .system .photo{max-height:54px}
+.g-list .system .photo img{transform:none}
+.g-list h3{margin:21px 0 10px;font-weight:650;font-size:15px}
+.g-list h3 small{font:12px var(--mono);color:var(--soft);margin-left:5px}
+.g-intro{padding:9px 0 15px;border-bottom:1px solid var(--line)}
+.g-intro>div{display:flex;align-items:center;gap:14px;margin-bottom:7px}
+.g-intro img{width:62px;height:56px;object-fit:contain}
+.g-intro p{color:#49505f;line-height:1.8;font-size:14px}
+.g-actions,.g-parts{display:flex;gap:8px;flex-wrap:wrap}
+.g-parts button,.g-actions button,.wread>.g-diagram,.d-learn>.g-diagram{padding:8px 11px;gap:6px;border-radius:7px;line-height:1.4;font-size:13px;font-weight:550}
+.g-actions button,.wread>.g-diagram,.d-learn>.g-diagram{color:#1859ae;background:#edf4ff}
+.g-parts button{border:1px solid #e0e6ee;background:white;color:#394350}
+.g-parts button:hover,.g-actions button:hover,.g-diagram:hover{background:#e0ecff;border-color:#cfddf5;color:#1655cf}
+.g-parts button svg{color:#7a8798}
+.wread>.g-diagram,.d-learn>.g-diagram{margin-top:12px}
+.g-pins{position:absolute;z-index:0;inset:0;pointer-events:none;overflow:hidden}
+.g-pins .hot{pointer-events:auto;display:block;line-height:1}
+.g-pins .hot[hidden]{display:none}
+.g-pins .hot span{background:var(--blue)}
+.g-pins .hot.glow span{background:#17243b}
+.g-pins .hot:focus-visible b{opacity:1;visibility:visible}
+.wlegend .g-toggle{padding:9px 13px;font-size:13px;white-space:nowrap;color:#45546a;gap:6px}
+.unavailable [data-act=profiles]{margin-top:18px;color:#1655cf}
+#dialog.profiles,#dialog.mechanism{width:min(95vw,1090px);max-height:94dvh}
+#dialog:is(.profiles,.mechanism) .dialog-head{z-index:5;padding-block:13px}
+#dialog .motion .m-layout{border:0;border-radius:0}
+.profiles .stage{height:min(77dvh,760px);min-height:454px;--stats:80px;--tools:61px;--gutter:26px}
+.profiles .caption{top:14px;justify-content:center}
+.profiles .viewport{top:65px;overflow:hidden}
+.profiles .stats button:not(.details-link){margin-right:3vw}
+.profiles .stats strong{font-size:24px}
+.profiles .scheme{bottom:calc(var(--stats) + var(--tools) - 1px)}
+@media(min-width:851px) and (max-width:1260px),(min-width:360px) and (max-width:380px){
+ .g-tabs{gap:8px}.g-tabs button{font-size:15px}
+ .g-tabs button+button:before{margin-right:1px}
+ .wheading .whistory{gap:8px}.whistory button{gap:3px;font-size:12px}
+}
+@media(min-width:1261px){
+ .g-tabs button{font-size:17px}
+}
+@media(min-width:851px) and (max-width:1140px),(min-width:521px) and (max-width:735px){
+ .workshop:not(.driving) .wview .wtray label{display:flex;width:32px}
+ .workshop:not(.driving) .wview label svg:first-child{display:block;left:7px}
+ .workshop:not(.driving) .wview label svg:last-child{display:none}
+ .workshop:not(.driving) .wview select{color:transparent;padding:0}
+ .workshop:not(.driving) .wview option{color:var(--ink)}
+ .workshop:not(.driving) .wview [data-w=auto] span{display:none}
+ .workshop:not(.driving) .wview{gap:6px}
+}
+@media(min-width:851px) and (max-width:948px),(min-width:521px) and (max-width:592px){
+ .workshop:not(.driving) .wtitle .model{width:140px}
+ .workshop:not(.driving) .wtitle .trim{font-size:11px;gap:4px}
+ .workshop:not(.driving) .wview button{font-size:12px;padding-inline:7px}
+ .workshop:not(.driving) .wview{right:16px}
+}
+@media(max-width:850px){
+ .g-list{overflow:visible}
+ .g-list .system{height:76px}
+ .g-parts button,.g-actions button{min-height:40px}
+}
+@media(max-width:720px){
+ .profiles .stage{--tools:57px;--stats:64px;--gutter:4vw;height:min(74dvh,calc(69vw + 208px));min-height:390px}
+ .profiles .stats button:not(.details-link){margin:0}
+ .profiles .stats strong{font-size:19px}
+ .profiles .viewport{top:56px}
+}
+@media(max-width:520px){
+ .workshop:not(.driving) .workbench:not(.wfull){height:clamp(448px,calc(64vw + 222px),555px)}
+ .workshop:not(.driving) .workbench:not(.wfull) .wcanvas{inset:103px 0 101px}
+ .workshop:not(.driving) .workbench .wtitle{top:12px}
+ .workshop:not(.driving) .workbench .wtitle .model{width:124px}
+ .workshop:not(.driving) .workbench .wtitle .trim{font-size:11px;margin-top:4px;gap:5px;letter-spacing:0}
+ .workshop:not(.driving) .workbench .wview{top:65px;right:var(--edge);left:var(--edge);gap:7px}
+ .workshop:not(.driving) .workbench .wview>button{height:34px;flex:1 1 auto;font-size:13px;padding-inline:10px;border-radius:8px}
+ .workshop:not(.driving) .workbench .engine-start svg{display:block}
+ .workshop:not(.driving) .workbench .wview .wtray{position:absolute;right:0;bottom:calc(100% + 13px)}
+ .workshop:not(.driving) .workbench .wview .wtray label{display:flex;width:86px}
+ .workshop:not(.driving) .workbench .wview label select{color:inherit;padding:0 19px 0 6px;font-size:12px}
+ .workshop:not(.driving) .workbench .wview label svg:first-child{display:none}
+ .workshop:not(.driving) .workbench .wview label svg:last-child{display:block}
+ .workshop:not(.driving) .workbench .wview [data-w=auto]{padding:0 7px}
+ .workshop:not(.driving) .workbench .wview i{display:block}
+ .g-tabs{gap:10px}
+ .g-list .system{height:73px;min-height:0}
+}
+@media(max-width:359px){
+ .g-tabs button{font-size:14px}
+ .wheading .whistory{gap:6px}
+ .whistory button{font-size:12px;gap:2px}
+ .workshop:not(.driving) .workbench .wview>button{padding-inline:5px}
+ .profiles .footTools{left:1.5vw;right:1.5vw}
+}

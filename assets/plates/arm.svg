@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 840 560" width="840" height="560" role="img" aria-labelledby="desc">
+  <desc id="desc">钢制双摇臂俯视示意。车头在上，后轮中间局部剖开，显示横穿轮毂的轴。右图放大左侧后轮轴和链条调节机构。</desc>
+  <defs>
+    <linearGradient id="tube" x2="0" y2="1">
+      <stop stop-color="#41484d"/><stop offset=".16" stop-color="#a7adb0"/><stop offset=".29" stop-color="#858d92"/>
+      <stop offset=".66" stop-color="#495156"/><stop offset=".94" stop-color="#283036"/><stop offset="1" stop-color="#434a4d"/>
+    </linearGradient>
+    <linearGradient id="steel" x2="0" y2="1">
+      <stop stop-color="#636c73"/><stop offset=".13" stop-color="#dadee2"/><stop offset=".32" stop-color="#fff"/>
+      <stop offset=".47" stop-color="#d8dfe2"/><stop offset=".83" stop-color="#90989e"/><stop offset="1" stop-color="#e2e6e8"/>
+    </linearGradient>
+    <linearGradient id="flat" x2=".9" y2=".8">
+      <stop stop-color="white"/><stop offset=".38" stop-color="#e5e8eb"/><stop offset="1" stop-color="#a5aeb4"/>
+    </linearGradient>
+    <linearGradient id="leg">
+      <stop stop-color="#333a40"/><stop offset=".12" stop-color="#555d64"/><stop offset=".25" stop-color="#737c83"/>
+      <stop offset=".75" stop-color="#515960"/><stop offset=".94" stop-color="#3e454b"/><stop offset="1" stop-color="#292e33"/>
+    </linearGradient>
+    <linearGradient id="rubber">
+      <stop stop-color="#272c30"/><stop offset=".14" stop-color="#41474b"/><stop offset=".43" stop-color="#626a70"/>
+      <stop offset=".69" stop-color="#4b5359"/><stop offset="1" stop-color="#282e32"/>
+    </linearGradient>
+    <pattern id="tread" patternUnits="userSpaceOnUse" width="144" height="62" x="204">
+      <path d="M0 7Q10 15 27 21L52 37M0 37L17 42 34 52M144 37Q133 46 118 50L94 64M144 6L126 12 112 22" fill="none" stroke="#20262a" stroke-width="4"/>
+      <path d="M0 10Q10 18 27 24L52 40M0 40L17 45 34 55M144 40Q133 49 118 53L94 67M144 9L126 15 112 25" fill="none" stroke="#b5bfc6" opacity=".45"/>
+    </pattern>
+    <pattern id="chain" width="22" height="15" x="167" y="0" patternUnits="userSpaceOnUse">
+      <path d="M4 0H18V15H4Z" fill="#42474d"/>
+      <path d="M5 3H17V11H5Z" fill="url(#steel)" stroke="#343a3f"/>
+      <path d="M2 0H6L5 7 6 15H2ZM20 0H16L17 7 16 15H20Z" fill="#cbd2d6" stroke="#3e4448"/>
+      <path d="M0-1H22V1.5H0Z" fill="#757c80"/>
+    </pattern>
+    <pattern id="screw" patternUnits="userSpaceOnUse" width="4" height="14">
+      <path d="M0 14L4 0" stroke="#3d454b" stroke-width="1.4"/>
+    </pattern>
+    <pattern id="marks" patternUnits="userSpaceOnUse" width="10" height="14">
+      <path d="M0 14V4M5 14V9" stroke="#f5f6f7" stroke-width="1"/>
+    </pattern>
+    <pattern id="hatch" patternUnits="userSpaceOnUse" width="6" height="6">
+      <path d="M-1 1L1-1M0 6L6 0M5 7L7 5" stroke="#949ca3" stroke-width="1"/>
+    </pattern>
+    <path id="tyre" d="M204 212Q204 157 240 154H312Q348 157 348 212V465Q348 517 312 521H240Q204 517 204 465Z"/>
+    <g id="rail" stroke-linejoin="round">
+      <path d="M190 53Q172 55 162 80L126 155Q115 177 115 205V382L122 390H151L158 383V208Q158 190 167 173L206 90Z" fill="url(#leg)"/>
+      <path d="M202 78L155 173Q149 187 149 204V378H122V199Q122 180 133 160L178 71Z" fill="none" stroke="#929da3"/>
+      <path d="M152 196V370M119 196V370" stroke="#22282c" opacity=".7"/>
+      <path d="M178 80L197 90M173 89L192 99M121 288H152" fill="none" stroke="#30363b" stroke-width="3"/>
+      <rect x="119" y="311" width="35" height="59" rx="7" fill="#232a2e"/>
+      <rect x="124" y="317" width="25" height="46" rx="4" fill="url(#flat)"/>
+      <path d="M133 365H140V408H133Z" fill="url(#flat)"/>
+      <path d="M112 383H161V393H112Z" fill="url(#steel)"/>
+      <path d="M127 393H146L144 399H129ZM129 399H144L146 406H127Z" fill="url(#flat)"/>
+      <path d="M132 394V405M141 394V405" stroke-width=".7"/>
+    </g>
+    <g id="collar">
+      <rect x="179" y="43" width="27" height="42" rx="4" fill="url(#tube)"/>
+      <rect x="174" y="44" width="7" height="40" rx="2" fill="url(#steel)"/>
+      <rect x="206" y="45" width="7" height="38" rx="2" fill="url(#steel)"/>
+    </g>
+    <g id="nut">
+      <path d="M0-13L6-16H13L18-13V13L13 16H6L0 13Z" fill="url(#flat)"/>
+      <path d="M0-8H18M0 8H18" fill="none"/>
+    </g>
+    <g id="dot"><circle r="3.7" fill="#ed302c" stroke="#fff" stroke-width="1.3"/></g>
+    <circle id="n" r="14.5" fill="#fff" stroke="#343a40" stroke-width="1.5"/>
+    <style>
+      text {font-family:Arial,"PingFang SC","Microsoft Yahei",sans-serif;fill:#24292d;text-anchor:middle}
+      .nums {font-size:17px;font-weight:700}
+      .notes {font-size:13px;letter-spacing:1.2px}
+      .line {fill:none;stroke:#333b40;stroke-width:1.3;stroke-linejoin:round;stroke-linecap:round}
+    </style>
+  </defs>
+  <rect width="840" height="560" fill="white"/>
+  <g class="notes">
+    <path d="M250 31V12M245 18L250 12 255 18" fill="none" stroke="#ed302c" stroke-width="1.8"/>
+    <text x="280" y="27">车头</text>
+    <text x="276" y="546">车尾</text>
+    <text x="135" y="546">左侧</text><text x="417" y="546">右侧</text>
+    <path d="M162 541H242M310 541H390" stroke="#cad0d4"/>
+  </g>
+  <g stroke="#242b30" stroke-width="1.4" stroke-linejoin="round">
+    <!-- The two arms form one structure, joined at the pivot and crossmember. -->
+    <path d="M160 91H392L420 158L344 137H208L132 158Z" fill="url(#tube)"/>
+    <path d="M172 101H380L398 137L339 124H213L154 137Z" fill="#79828a" stroke="#4a5258"/>
+    <path d="M174 65H378V101H174Z" fill="url(#leg)"/>
+    <use xlink:href="#rail"/><use xlink:href="#rail" transform="translate(552) scale(-1 1)"/>
+    <rect x="139" y="54" width="274" height="20" rx="2.5" fill="url(#steel)"/>
+    <rect x="212" y="47" width="128" height="34" rx="3" fill="url(#tube)"/>
+    <use xlink:href="#collar"/><use xlink:href="#collar" transform="translate(552) scale(-1 1)"/>
+    <use xlink:href="#nut" transform="translate(146 64) scale(1.45 1)"/>
+    <use xlink:href="#nut" transform="translate(404 64) scale(-1.4 1)"/>
+    <path d="M245 88V116H307V88Z" fill="#282f34"/>
+    <rect x="258" y="91" width="36" height="19" rx="3" fill="url(#steel)"/>
+    <path d="M248 85H258V118H248ZM294 85H304V118H294Z" fill="url(#flat)"/>
+    <!-- Tire interrupted by a local cutaway through the axle. -->
+    <use xlink:href="#tyre" fill="url(#rubber)"/>
+    <use xlink:href="#tyre" fill="url(#tread)" stroke="#282d30"/>
+    <path d="M204 305L214 311L223 304L234 309L243 303L253 310L264 305L277 311L290 304L300 310L315 304L326 312L337 305L348 309V369L339 375L329 369L317 376L309 371L297 376L283 371L268 377L253 370L244 377L236 370L226 375L216 368L204 375Z" fill="#fff" stroke="none"/>
+    <path d="M194 317H358L363 325V353L358 361H194Z" fill="url(#steel)"/>
+    <path d="M212 317H340V361H212Z" fill="url(#hatch)"/>
+    <g fill="url(#leg)">
+      <rect x="200" y="311" width="18" height="56" rx="2"/><rect x="334" y="311" width="18" height="56" rx="2"/>
+    </g>
+    <g fill="url(#steel)">
+      <rect x="159" y="325" width="43" height="28" rx="2"/><rect x="350" y="325" width="43" height="28" rx="2"/>
+      <path d="M168 277H185V310L195 314V364L185 368V409H168V366L171 363V312L168 309Z" fill="#909aa2"/>
+      <path d="M172 285V394M180 285V394" stroke="#545f65"/>
+      <path d="M369 269H377V409H369V361H363V317H369Z" fill="url(#flat)"/>
+      <rect x="89" y="331" width="373" height="16" rx="1"/>
+      <rect x="110" y="321" width="6" height="36" rx="1"/>
+      <use xlink:href="#nut" transform="translate(92 339)"/>
+      <rect x="437" y="321" width="6" height="36" rx="1"/>
+      <use xlink:href="#nut" transform="translate(443 339)"/>
+    </g>
+    <rect x="167" y="14" width="22" height="319" rx="2" fill="url(#chain)" stroke="none"/>
+    <path d="M85 339H466" stroke="#6d747a" stroke-width="1" stroke-dasharray="13 4 3 4"/>
+  </g>
+  <!-- Left-side adjustment hardware, seen from the side. -->
+  <circle cx="678" cy="280" r="145" fill="#f8f9fa" stroke="#dfe3e6" stroke-width="1.4"/>
+  <path d="M104 314A28 28 0 1 0 123 362M123 362A28 28 0 0 0 104 314" fill="none" stroke="#ed302c" stroke-width="1.4" stroke-dasharray="4 3"/>
+  <g stroke="#282f35" stroke-width="1.6" stroke-linejoin="round">
+    <path d="M551 211L758 223V336L551 349Z" fill="url(#leg)"/>
+    <path d="M551 225L745 238V318L551 334" stroke="#a2aab0" fill="none"/>
+    <path d="M563 211L557 348M572 213L566 347" stroke="#fff" stroke-width="3"/>
+    <rect x="578" y="241" width="180" height="78" rx="15" fill="#21282e"/>
+    <rect x="587" y="250" width="166" height="60" rx="10" fill="#e1e5e8"/>
+    <rect x="601" y="229" width="118" height="100" rx="9" fill="url(#flat)"/>
+    <path d="M610 235H711L714 239V321H608V238Z" stroke="#727c82" fill="none"/>
+    <rect x="716" y="273" width="93" height="14" fill="url(#steel)"/>
+    <rect x="716" y="273" width="93" height="14" fill="url(#screw)" stroke="none"/>
+    <path d="M750 221H763L769 226V334L763 340H750Z" fill="url(#flat)"/>
+    <path d="M756 228V333" stroke="white" stroke-width="2"/>
+    <use xlink:href="#nut" transform="translate(769 280) scale(.9 1.2)"/>
+    <use xlink:href="#nut" transform="translate(785 280) scale(.9 1.2)"/>
+    <circle cx="651" cy="280" r="39" fill="url(#flat)"/>
+    <circle cx="651" cy="280" r="34" fill="none" stroke="#8c949a"/>
+    <path d="M651 249L678 265V295L651 311L624 295V265Z" fill="url(#steel)"/>
+    <circle cx="651" cy="280" r="17.5" fill="#49545c"/><circle cx="651" cy="280" r="13" fill="#abb4bb"/>
+    
+    <path d="M610 327H720V338H610Z" fill="url(#marks)" stroke="none"/>
+    <path d="M645 316L651 324 657 316Z" fill="#ed302c" stroke="none"/>
+  </g>
+  <g class="notes"><text x="678" y="189">左侧轴端</text></g>
+  <!-- Numbered leader lines end at a small red registration dot. -->
+  <g class="line">
+    <path d="M65 64H154"/><path d="M65 160H94L138 180"/>
+    <path d="M65 246H93L178 218"/><path d="M65 448H110L176 388"/>
+    <path d="M506 425H464L280 339"/><path d="M506 210H470L373 283"/>
+    <path d="M583 126V194L611 244"/><path d="M754 126V170L665 264"/>
+    <path d="M597 455V411L754 325"/><path d="M796 455V342L786 291"/>
+  </g>
+  <g>
+    <use xlink:href="#dot" x="154" y="64"/><use xlink:href="#dot" x="138" y="180"/>
+    <use xlink:href="#dot" x="178" y="218"/><use xlink:href="#dot" x="176" y="388"/>
+    <use xlink:href="#dot" x="280" y="339"/><use xlink:href="#dot" x="373" y="283"/>
+    <use xlink:href="#dot" x="611" y="244"/><use xlink:href="#dot" x="665" y="264"/>
+    <use xlink:href="#dot" x="754" y="325"/><use xlink:href="#dot" x="786" y="291"/>
+  </g>
+  <g class="nums">
+    <g transform="translate(50 64)"><use xlink:href="#n"/><text y="6">1</text></g>
+    <g transform="translate(50 160)"><use xlink:href="#n"/><text y="6">2</text></g>
+    <g transform="translate(50 246)"><use xlink:href="#n"/><text y="6">3</text></g>
+    <g transform="translate(50 448)"><use xlink:href="#n"/><text y="6">4</text></g>
+    <g transform="translate(520 425)"><use xlink:href="#n"/><text y="6">5</text></g>
+    <g transform="translate(520 210)"><use xlink:href="#n"/><text y="6">6</text></g>
+    <g transform="translate(583 111)"><use xlink:href="#n"/><text y="6">7</text></g>
+    <g transform="translate(754 111)"><use xlink:href="#n"/><text y="6">8</text></g>
+    <g transform="translate(597 470)"><use xlink:href="#n"/><text y="6">9</text></g>
+    <g transform="translate(796 470)"><use xlink:href="#n"/><text y="6">10</text></g>
+  </g>
+</svg>

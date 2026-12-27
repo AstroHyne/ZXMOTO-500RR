@@ -1,0 +1,111 @@
+.t-entry,.t-fast{padding:0 14px;background:#fff;color:#1654ab;font-weight:650;border:1px solid #cddbf2;box-shadow:var(--shadow);height:43px;font-size:14px;border-radius:10px;white-space:nowrap}
+.t-entry:hover,.t-fast:hover{background:#eef5ff;border-color:#8ab0ed}
+.driving .t-entry,.workshop:not(.traction) :is(.t-clock,.t-views,.t-fast),.traction :is(.d-clock,.d-modes),.traction .workbench:not(.wfull) .t-fast{display:none}
+.traction .t-views{pointer-events:auto;width:max-content;margin:0 auto 11px;gap:1px}
+.t-views button{font-size:13px;padding-inline:clamp(8px,1.2vw,20px)}
+.t-views button[aria-pressed=true]{font-weight:600;background:#eaf1ff}
+.t-clock button{padding-inline:5px}
+.t-clock [data-t=play]{color:white;background:var(--blue);border-radius:50%;width:33px;margin-right:4px}
+.t-clock [data-t=play]:hover:enabled{color:#fff;background:#1047ab}
+.t-clock .d-range{width:clamp(85px,12vw,260px);margin:0 6px}
+.t-time{font:12px var(--mono);min-width:62px;text-align:center}
+.t-clock select{font:inherit;border:0;background:none;cursor:pointer;appearance:auto;color:inherit}
+.traction button:disabled{opacity:.47;cursor:default}
+.traction .d-scroll>section{padding-block:15px;font-variant-numeric:tabular-nums}
+.traction .d-head{gap:9px}
+.t-light{display:flex;align-items:center;gap:5px;background:#eaf8f2;color:#0c795f;border-radius:6px;padding:5px 8px;font-size:12px;font-weight:600}
+.t-light:before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}
+.t-light.lit,.t-light.off{background:#fff2d6;color:#a45600}
+@media(prefers-reduced-motion:no-preference){.t-light.blink:before{animation:tc-light .65s steps(2) infinite}}
+@keyframes tc-light{50%{opacity:.17}}
+.t-row,.t-jumps,.t-options label,.t-key,.t-key span{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.t-options{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.t-options[hidden]{display:none}
+.t-options label{font-size:13px;font-weight:500}
+.t-options select{appearance:auto;cursor:pointer;min-width:0;flex:1;border:1px solid #dce2ed;background:#fafbfe;color:#162e50;height:32px;border-radius:7px;font:inherit;padding:0 4px}
+.t-custom,.t-row{margin-top:10px}
+.t-profile{font-size:13px;color:#546377}
+.t-row .d-clutch button{padding:5px 12px}
+.t-row [data-tlane=off][aria-pressed=true]{color:#bd520e}
+.t-hands label{margin-right:auto;font-size:14px;font-weight:550}
+.t-hands button,.t-jumps button{height:31px;gap:3px;padding:0 9px;border-radius:7px;font-size:13px;background:#eff4fc;color:#174da6;font-weight:550}
+.t-hands [data-t=demo]{background:var(--blue);color:white}
+.t-hands button:enabled:hover,.t-jumps button:enabled:hover{filter:brightness(.95)}
+.t-experiment .a-handle{margin-top:8px;height:clamp(62px,8.4vh,89px)}
+.t-experiment .a-handle canvas{height:100%;max-height:none}
+#t-grip{width:100%;display:block}
+.t-speeds{display:grid;grid-template-columns:1fr 1fr 1fr;margin:7px 0 9px;font-size:12px;color:#647186}
+.t-speeds div{padding-left:12px;border-left:1px solid #e0e5ec}
+.t-speeds div:first-child{padding-left:0;border:0}
+.t-speeds b{display:block;font:600 21px var(--mono);margin:3px 0;color:#192537;letter-spacing:-.6px}
+.t-speeds [data-tspeed="0"]{color:#1568c9}.t-speeds [data-tspeed="1"]{color:#c35c12}
+.t-speeds small{font-size:11px;white-space:nowrap}
+.t-hint,.t-result{font-size:12px;color:#546377;line-height:1.55}
+.t-hint{padding:7px 9px;background:#f4f7fb;border-radius:7px;min-height:3.9em}
+.t-actions .d-line{margin-bottom:7px}
+.t-act{display:grid;grid-template-columns:61px 1fr 112px;gap:6px;align-items:center;font-size:13px;min-height:24px;color:#425268}
+.t-act i,.t-act b{display:block;height:5px;border-radius:5px;background:#e8eef5}
+.t-act b{background:#00897f}
+.t-act:nth-child(3) b{background:#db4264}
+.t-act:nth-child(4) b{background:#7c47cf}
+.t-act strong{font:500 13px var(--mono);color:#162e50;text-align:right}
+.t-cyls{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:9px 0}
+.t-cyls button{gap:4px;padding:6px 0;border:1px solid #e0e6ef;border-radius:6px;color:#485565;font-size:11px;font-weight:500}
+.t-cyls b{font-weight:500}
+.t-cyls button[aria-pressed=true],.t-cyls button:hover{color:var(--blue);background:#f1f6ff;border-color:#95b7e9}
+.t-cyls button.cut{color:#b62747;background:#ffeef2;border-color:#f2a7b5}
+.t-jumps button{flex:1;padding-inline:0}
+.t-key{margin-top:8px;font-size:13px;justify-content:flex-start;gap:24px}
+.t-key span:before{content:'';width:15px;height:3px;background:#1568c9;border-radius:4px}
+.t-key span+span:before{background:#dc6b1c}
+.t-key b{font:600 14px var(--mono)}
+.t-chart{margin:4px 0;cursor:crosshair;touch-action:none;user-select:none}
+.t-chart svg{display:block;width:100%;font:11px var(--mono);fill:#647186}
+.t-off-line,.t-on-line{stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.t-off-line{stroke:#dc6b1c}.t-on-line{stroke:#1568c9}
+.t-on-dot{fill:#1568c9}.t-off-dot{fill:#dc6b1c}
+@media(max-width:1240px){
+ .t-entry{padding-inline:10px}.t-views button{padding-inline:9px}
+ .t-act{min-height:22px}.t-row .d-clutch button{padding-inline:9px}.t-hands button{padding-inline:7px}
+ .t-speeds div{padding-left:8px}
+}
+@media(min-width:851px) and (max-width:1140px),(max-width:735px){
+ .workshop:not(.driving) .wview :is(label,i){display:none}
+ .traction .t-views button{font-size:12px;padding-inline:7px}
+ .t-clock .d-range{width:95px}.t-clock button{padding-inline:3px}
+}
+@media(max-width:720px){
+ .wview :is(.t-entry,.t-fast){height:39px;font-size:13px}
+ .t-clock .d-range{width:72px;flex:1}
+}
+@media(max-width:570px){
+ .traction .wcanvas,.traction .wfull .wcanvas{bottom:178px}
+ .traction .t-views{display:grid;grid-template-columns:repeat(3,1fr);width:min(94vw,395px);margin-bottom:7px}
+ .traction .t-views button{min-height:27px;padding-inline:2px}
+ .t-clock select,.t-time{font-size:11px}.t-time{min-width:55px}
+ .workshop:not(.driving) .wview{gap:4px}
+ .workshop:not(.driving) .wview .engine-start svg{display:none}
+}
+@media(max-width:421px){
+ .workshop:not(.driving) .wview button,.traction .wfull .wview button{font-size:11px;padding-inline:5px}
+ .workshop:not(.driving) .wview,.traction .wfull .wview{gap:3px;right:7px}
+ .workshop:not(.driving) .wtitle .model{width:105px}
+ .workshop:not(.driving) .wtitle .trim{font-size:10px}
+ .t-hands button,.t-jumps button{font-size:12px}
+}
+@media(max-width:365px){
+ .workshop:not(.driving) .wtitle .model{width:89px}
+ .workshop:not(.driving) .wtitle .trim{letter-spacing:-.5px;gap:2px}
+ .workshop:not(.driving) .wview button{padding-inline:4px}
+ .t-options{gap:7px}.t-row{gap:4px}.t-hands button{padding-inline:5px}
+ .t-hands label{font-size:13px}.t-speeds small{font-size:10px}
+}
+@media(max-width:1040px){
+ .traction .d-tags button:not([hidden]){display:flex;flex-direction:column;gap:2px;padding:5px 7px}
+ .traction .d-tags button:before{display:none}
+ .traction .d-tags button small{display:block;color:var(--tag);font-size:11px}
+}
+@media(max-width:570px){
+ .traction .d-tags button:not([hidden]){padding:3px 5px;font-size:10px}
+ .traction .d-tags button small{font-size:10px}
+}

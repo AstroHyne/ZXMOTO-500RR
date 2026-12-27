@@ -1,0 +1,173 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 840 560" width="840" height="560" role="img" aria-labelledby="desc">
+  <desc id="desc">从车身右侧看后轮，可见后制动盘、卡钳、卡钳支架、轮速传感器和齿圈。右侧局部剖面表示浮动卡钳中两片制动片夹紧制动盘的方向。</desc>
+  <defs>
+    <linearGradient id="metal" x2=".65" y2=".9">
+      <stop stop-color="#444d56"/><stop offset=".2" stop-color="#c5cdd2"/><stop offset=".36" stop-color="#f8fbfc"/>
+      <stop offset=".72" stop-color="#aab3bb"/><stop offset="1" stop-color="#616b73"/>
+    </linearGradient>
+    <linearGradient id="steel" x2="0" y2="1">
+      <stop stop-color="#6c7479"/><stop offset=".15" stop-color="#cbd2d6"/><stop offset=".36" stop-color="#fff"/>
+      <stop offset=".61" stop-color="#cdd5dc"/><stop offset=".9" stop-color="#777f87"/><stop offset="1" stop-color="#abb3b8"/>
+    </linearGradient>
+    <linearGradient id="plate" x2=".95" y2=".15">
+      <stop stop-color="#868f97"/><stop offset=".15" stop-color="#c1c9ce"/><stop offset=".45" stop-color="#f8fafb"/>
+      <stop offset=".64" stop-color="#e1e5e8"/><stop offset="1" stop-color="#849098"/>
+    </linearGradient>
+    <linearGradient id="graphite" x2=".42" y2=".93">
+      <stop stop-color="#262c32"/><stop offset=".28" stop-color="#818a92"/>
+      <stop offset=".48" stop-color="#5d6770"/><stop offset="1" stop-color="#222b32"/>
+    </linearGradient>
+    <radialGradient id="rubber">
+      <stop offset=".67" stop-color="#15191e"/><stop offset=".77" stop-color="#33393f"/>
+      <stop offset=".9" stop-color="#4e555a"/><stop offset=".96" stop-color="#353b40"/><stop offset="1" stop-color="#24292d"/>
+    </radialGradient>
+    <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse">
+      <path d="M-1 1L1-1M0 7L7 0M6 8L8 6" fill="none" stroke="#9da6ad" stroke-width="1"/>
+    </pattern>
+    <pattern id="pad" width="6" height="6" patternUnits="userSpaceOnUse">
+      <rect width="6" height="6" fill="#4b5459"/>
+      <path d="M1 1H2M3 4H4" stroke="#e8e6e6" stroke-width="1"/>
+    </pattern>
+    <g id="tread">
+      <path d="M-1-228L6-222 20-217M35-224L45-215" stroke="#171d22" stroke-width="3" fill="none"/>
+      <path d="M-1-226L6-220 20-215M35-222L45-213" stroke="#6b7479" stroke-width="1" fill="none"/>
+    </g>
+    <g id="side">
+      <use xlink:href="#tread"/><use xlink:href="#tread" transform="rotate(15)"/><use xlink:href="#tread" transform="rotate(30)"/>
+      <use xlink:href="#tread" transform="rotate(45)"/><use xlink:href="#tread" transform="rotate(60)"/><use xlink:href="#tread" transform="rotate(75)"/>
+    </g>
+    <g id="spoke" stroke-linejoin="round">
+      <path d="M-26-12Q-4-76-29-146L-38-155L-4-158Q-9-130 14-78L28-21Z" fill="url(#graphite)" stroke="#22292e" stroke-width="2"/>
+      <path d="M-17-22Q-2-72-24-147L-8-151Q-5-112 10-79L19-27Z" fill="url(#plate)" stroke="#727c84"/>
+      <path d="M-24-147Q-3-77-16-22" fill="none" stroke="#f6f7f8" stroke-width="1.5"/>
+    </g>
+    <g id="rotor">
+      <path d="M-8-62L-12-49-31-23-12-13 1-37 9-42 16-66Z" fill="url(#metal)" stroke="#586068"/>
+      <circle cy="-54" r="6.5" fill="#454e56"/><circle cy="-54" r="4.3" fill="url(#steel)" stroke="#353d44"/>
+      <path d="M-1.5-56H1.5L2.5-54 1.5-52H-1.5L-2.5-54Z" fill="#32393f"/>
+    </g>
+    <g id="drill">
+      <circle cy="-78" r="2.2"/><circle transform="rotate(6)" cy="-72" r="2.1"/><circle transform="rotate(13)" cy="-67" r="1.9"/>
+      <circle transform="rotate(19)" cy="-79" r="2.2"/><circle transform="rotate(25)" cy="-73" r="2.1"/>
+    </g>
+    <g id="holes" fill="#444c52"><use xlink:href="#drill"/><use xlink:href="#drill" transform="rotate(30)"/><use xlink:href="#drill" transform="rotate(60)"/></g>
+    <g id="bolt">
+      <circle r="6.2" fill="url(#steel)" stroke="#242a30"/>
+      <path d="M0-3.5L3-1.75V1.75L0 3.5-3 1.75V-1.75Z" fill="#333e44"/>
+    </g>
+    <path id="face" d="M587 306V212Q588 182 612 179H745L779 211V240L798 246V333L783 348H707L699 340V329H767V251H699V232H624V334H603Q587 334 587 306Z"/>
+    <g id="dot"><circle r="3.7" fill="#ed302c" stroke="#fff" stroke-width="1.3"/></g>
+    <circle id="n" r="14.5" fill="white" stroke="#343a40" stroke-width="1.5"/>
+    <style>
+      text {font-family:Arial,"PingFang SC","Microsoft Yahei",sans-serif;fill:#24292d;text-anchor:middle}
+      .nums {font-size:17px;font-weight:700}
+      .notes {font-size:13px;letter-spacing:1px}
+      .line {fill:none;stroke:#333b40;stroke-width:1.3;stroke-linejoin:round;stroke-linecap:round}
+    </style>
+  </defs>
+  <rect width="840" height="560" fill="white"/>
+  <g class="notes">
+    <text x="247" y="28">车身右侧</text>
+    <path d="M291 23H332L325 18M332 23L325 28" fill="none" stroke="#ed302c" stroke-width="1.8"/>
+    <text x="360" y="28">车头</text>
+  </g>
+  <g transform="translate(276 280)">
+    <circle r="227" fill="url(#rubber)" stroke="#171d21" stroke-width="2"/>
+    <use xlink:href="#side"/><use xlink:href="#side" transform="rotate(90)"/><use xlink:href="#side" transform="rotate(180)"/><use xlink:href="#side" transform="rotate(270)"/>
+    <circle r="211" stroke="#5f666b" fill="none"/>
+    <circle r="206" stroke="#383d43" fill="none"/>
+    <circle r="183" stroke="#262b31" fill="none"/>
+    <circle r="177" stroke="#454c53" fill="none"/>
+    <circle r="165" fill="url(#metal)" stroke="#141b1f" stroke-width="3"/>
+    <circle r="159" fill="#48515a" stroke="#e3e7e9" stroke-width="2"/>
+    <circle r="150" fill="white" stroke="#242c32" stroke-width="3"/>
+    <use xlink:href="#spoke" transform="rotate(12)"/><use xlink:href="#spoke" transform="rotate(84)"/>
+    <use xlink:href="#spoke" transform="rotate(156)"/><use xlink:href="#spoke" transform="rotate(228)"/><use xlink:href="#spoke" transform="rotate(300)"/>
+    <path d="M-15 149L-13 134Q-10 130-7 134L-6 149Z" fill="url(#metal)" stroke="#222b32"/>
+    <circle r="152" fill="none" stroke="#222b32" stroke-width="3"/>
+    <circle r="41" fill="url(#metal)" stroke="#26313b" stroke-width="2"/>
+    <!-- Disc carrier, perforated braking track, hub and slotted tone ring. -->
+    <use xlink:href="#rotor"/><use xlink:href="#rotor" transform="rotate(60)"/><use xlink:href="#rotor" transform="rotate(120)"/>
+    <use xlink:href="#rotor" transform="rotate(180)"/><use xlink:href="#rotor" transform="rotate(240)"/><use xlink:href="#rotor" transform="rotate(300)"/>
+    <path d="M0-86a86 86 0 1 0 0 172a86 86 0 1 0 0-172M0-59a59 59 0 1 0 0 118a59 59 0 1 0 0-118" fill="url(#metal)" fill-rule="evenodd" stroke="#394147" stroke-width="1.6"/>
+    <circle r="83" stroke="#f7f9f9" fill="none"/><circle r="62" stroke="#8f989e" fill="none"/>
+    <use xlink:href="#holes"/><use xlink:href="#holes" transform="rotate(90)"/><use xlink:href="#holes" transform="rotate(180)"/><use xlink:href="#holes" transform="rotate(270)"/>
+    <circle r="43" fill="none" stroke="#272f35" stroke-width="13"/>
+    <circle r="43" fill="none" stroke="#edf1f3" stroke-width="8" stroke-dasharray="3.75 3.755"/>
+    <circle r="34" fill="url(#steel)" stroke="#45535c"/>
+    <g stroke="#353e44" stroke-width="1.5" stroke-linejoin="round">
+      <path d="M-6-16L-3-44 14-60 54-75 72-55 104-30 101-9 23 7Q8 24-7 16Z" fill="url(#graphite)"/>
+      <path d="M8-35L56-64 90-34 77-21 51-30Z" fill="url(#plate)"/>
+      <path d="M34-24L89-34 91-22 35-13Z" fill="#2d353b"/>
+      <path d="M32-31Q42-36 49-25V-9L34-5 26-18Z" fill="url(#steel)"/>
+      <path d="M39-27Q92-39 109-73T152-107" fill="none" stroke="#333d42" stroke-width="4"/>
+      <path d="M18-96Q83-111 107-131L140-148" fill="none" stroke="#202a30" stroke-width="6"/>
+      <path d="M18-96Q83-111 107-131L140-148" fill="none" stroke="#a7afb6" stroke-width="1.4"/>
+      <g transform="translate(29 -81) rotate(20)">
+        <path d="M-45-3V-18L-19-26H25L43-16V13L28 21H-35L-45 10Z" fill="url(#graphite)"/>
+        <rect x="-36" y="-17" width="68" height="31" rx="9" fill="#39434a"/>
+        <rect x="-25" y="-20" width="48" height="37" rx="10" fill="url(#graphite)"/>
+        <path d="M-17-14H15M-18-7H16M-18 0H16M-17 7H15" stroke="#939ca1" stroke-width="2"/>
+        <use xlink:href="#bolt" x="-35" y="6"/><use xlink:href="#bolt" x="34" y="-5"/>
+      </g>
+      <circle r="24" fill="url(#plate)"/>
+      <path d="M0-18L16-9V9L0 18-16 9V-9Z" fill="url(#steel)"/>
+      <circle r="10" fill="#323e44"/><circle r="7" fill="url(#steel)"/>
+    </g>
+  </g>
+  <!-- Floating caliper, axial section (piston to the right). -->
+  <circle cx="683" cy="280" r="144" fill="#f8f9fa" stroke="#dfe3e6" stroke-width="1.4"/>
+  <g stroke="#30393e" stroke-width="1.5" stroke-linejoin="round">
+    <rect x="656" y="244" width="14" height="152" rx="2" fill="url(#plate)"/>
+    <use xlink:href="#face" fill="url(#flat)"/><use xlink:href="#face" fill="url(#hatch)"/>
+    <path d="M603 196L746 196 756 205V216H609Q604 216 603 210Z" fill="#30393e"/>
+    <rect x="611" y="200" width="140" height="12" rx="2" fill="url(#steel)"/>
+    <path d="M751 195H765V217H751Z" fill="url(#metal)"/>
+    <path d="M744 252H767V328H744Z" fill="#f9d6d3"/>
+    <path d="M702 252V328H746V252ZM702 260V320H737V260Z" fill-rule="evenodd" fill="url(#metal)"/>
+    <rect x="722" y="247" width="9" height="6" fill="#293237"/>
+    <rect x="722" y="327" width="9" height="6" fill="#293237"/>
+    <rect x="624" y="246" width="11" height="90" rx="2" fill="url(#steel)"/>
+    <rect x="691" y="246" width="11" height="90" rx="2" fill="url(#steel)"/>
+    <path d="M635 252H649L654 261V321L649 329H635Z" fill="url(#pad)"/>
+    <path d="M691 252H677L672 261V321L677 329H691Z" fill="url(#pad)"/>
+    <path d="M654 261V321M672 261V321" stroke="#ed302c" stroke-width="2"/>
+    <path d="M576 290H615M756 290H710" stroke="#ed302c" stroke-width="2.6"/>
+    <path d="M616 290L605 284V296ZM709 290L720 284V296Z" fill="#ed302c" stroke="none"/>
+  </g>
+  <g class="notes">
+    <text x="680" y="112">浮动卡钳剖面</text>
+    <text x="276" y="540">180/55 ZR17</text>
+    <path d="M135 535H216M336 535H418" stroke="#cad0d4"/>
+  </g>
+  <defs><g id="leaders" fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M47 76H93L145 126"/><path d="M47 177H89L148 182"/>
+    <path d="M47 293H120L272 281"/><path d="M47 434H112L244 308"/>
+    <path d="M497 348H447L316 262"/><path d="M497 204H439L353 256"/>
+    <path d="M497 85H421L313 191"/><path d="M497 455H437L316 347"/>
+    <path d="M575 458L600 401V357L644 321M600 357L681 321"/>
+    <path d="M796 458V407L741 302"/>
+  </g></defs>
+  <use xlink:href="#leaders" stroke="#fff" stroke-opacity=".72" stroke-width="3.2"/>
+  <use xlink:href="#leaders" stroke="#333b40" stroke-width="1.3"/>
+  <g>
+    <use xlink:href="#dot" x="145" y="126"/><use xlink:href="#dot" x="148" y="182"/>
+    <use xlink:href="#dot" x="272" y="281"/><use xlink:href="#dot" x="244" y="308"/>
+    <use xlink:href="#dot" x="316" y="262"/><use xlink:href="#dot" x="353" y="256"/>
+    <use xlink:href="#dot" x="313" y="191"/><use xlink:href="#dot" x="316" y="347"/>
+    <use xlink:href="#dot" x="644" y="321"/><use xlink:href="#dot" x="681" y="321"/>
+    <use xlink:href="#dot" x="741" y="302"/>
+  </g>
+  <g class="nums">
+    <g transform="translate(32 76)"><use xlink:href="#n"/><text y="6">1</text></g>
+    <g transform="translate(32 177)"><use xlink:href="#n"/><text y="6">2</text></g>
+    <g transform="translate(32 293)"><use xlink:href="#n"/><text y="6">3</text></g>
+    <g transform="translate(32 434)"><use xlink:href="#n"/><text y="6">4</text></g>
+    <g transform="translate(512 348)"><use xlink:href="#n"/><text y="6">5</text></g>
+    <g transform="translate(512 204)"><use xlink:href="#n"/><text y="6">6</text></g>
+    <g transform="translate(512 85)"><use xlink:href="#n"/><text y="6">7</text></g>
+    <g transform="translate(512 455)"><use xlink:href="#n"/><text y="6">8</text></g>
+    <g transform="translate(570 473)"><use xlink:href="#n"/><text y="6">9</text></g>
+    <g transform="translate(796 473)"><use xlink:href="#n"/><text y="6">10</text></g>
+  </g>
+</svg>

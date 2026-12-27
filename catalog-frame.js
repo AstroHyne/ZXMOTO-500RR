@@ -1,0 +1,116 @@
+// 车架、车轮、制动和电气。编号沿用各张图上的标号，左右按骑手视角。
+window.ZXFrameMap={
+  arm:{
+    // 调节块与调节螺母在摇臂末端，轮轴锁紧螺母随轮轴拆下。
+    base:'swingarm',
+    parts:{2:'swingarm',3:'chain',5:'rearAxle',6:'rearDisc'},
+    groups:{4:'sprockets',8:'rearAxle'},
+    meshes:{
+      1:'armPivot',3:['rollers','pins','plates'],4:'rearSprocket',6:'brakeDisc',
+      7:'chainAdjusters',8:'rearAxleNut',9:'armCaps',10:'adjusterNuts'
+    }
+  },
+  7350:{
+    base:'frame',
+    parts:{1:'frame',7:'undertray'},
+    groups:{3:'tank',4:'swingarm'}
+  },
+  7339:{
+    base:'forkL',
+    parts:{1:'forkL',6:'forkR'},
+    groups:{2:['forkL','forkR'],3:['forkL','forkR'],5:['forkL','forkR'],7:'forkR',8:'forkR'}
+  },
+  7337:{
+    // 英版转向阻尼器及其安装件仅提示联板附近的位置。
+    base:'yokes',near:{2:'yokes',3:'yokes',4:'yokes',5:'yokes'},
+    meshes:{6:'yokes.stemNut',14:'machinedBridge',17:'yokes.stem',19:'yokes.lower'}
+  },
+  7326:{base:'shock',parts:{3:'shock'}},
+  7332:{base:'stand',parts:{16:'stand'},near:{6:'bellyL',13:'bellyL',14:'bellyL'}},
+
+  7322:{
+    base:'frontRim',
+    parts:{1:'frontAxle',2:'frontTyre',3:'frontRim',7:'frontRim',13:['frontDiscL','frontDiscR']},
+    groups:{12:['frontDiscL','frontDiscR'],14:'frontDiscL',15:'frontDiscL'},
+    meshes:{
+      4:'wheelSpacerL',5:'hubSeals',9:'wheelSpacerR',10:'valveCap',11:'tyreValve',
+      12:'discBolts',13:'brakeDisc',14:'toneRingBolts',15:'toneRing'
+    }
+  },
+  rear:{
+    base:'rearRim',
+    parts:{1:'rearTyre',2:'rearRim',3:'rearAxle',7:'rearCaliper',8:'rearDisc'},
+    groups:{4:'rearDisc',5:'rearCaliper',6:'rearCaliper',9:'rearCaliper',10:'rearCaliper'},
+    meshes:{4:'toneRing',5:'speedSensor',6:'caliperCarrier',7:'caliperBody',8:'brakeDisc',9:'brakePads',10:'piston'}
+  },
+  7353:{base:'barR',meshes:{1:['barR.master','barR.reservoir'],2:'barR.lever'}},
+  7355:{
+    base:'lines',
+    parts:{5:'frontCaliperL',7:'frontCaliperR'},
+    groups:{
+      2:['lines','frontCaliperR'],15:['lines','frontCaliperL'],17:['lines','rearCaliper'],
+      6:['frontCaliperL','frontCaliperR'],8:['frontCaliperL','frontCaliperR'],
+      9:['frontCaliperL','frontCaliperR'],10:'frontCaliperL',12:'frontCaliperR',
+      // 此图后卡钳为英版，双摇臂版的卡钳和制动片见 rear。
+      18:'rearCaliper',19:'rearCaliper',20:'rearCaliper'
+    },
+    // 前制动出油管先到右侧，跨接管接至左侧。各卡钳上的软管下段随卡钳移动。
+    meshes:{
+      2:['lines.frontBrake','caliperHose'],5:'caliperBody',6:'brakePads',7:'caliperBody',
+      8:'caliperBolts',11:'lines.bridge',15:['lines.frontBrake','lines.bridge','caliperHose'],
+      17:['lines.rearBrake','caliperHose'],21:'lines.rearFeed'
+    },
+    overrides:{
+      '前轮 ABS 轮速传感器（原图编号存疑）':{id:'frontCaliperL',kind:'group',mesh:'speedSensor'}
+    }
+  },
+  7354:{base:'abs',parts:{4:'abs'},groups:{1:'barR'}},
+  7329:{
+    base:'pegR',groups:{0:'rearCaliper'},
+    meshes:{
+      1:'pegR.master',7:['pegR.carrier','pegR.rider','knurledPeg'],8:'pegR.carrier',
+      9:['pegR.rider','knurledPeg'],14:'pegR.carrierBolts',15:'pegR.heel',
+      16:'pegR.heelBolts',20:'pegR.pedal'
+    }
+  },
+
+  7356:{
+    base:'wiring',
+    parts:{1:'wiring',29:'battery'},
+    groups:{
+      11:'pegR',14:['frontCaliperL','rearCaliper'],15:'rearCaliper',16:'rearCaliper',
+      20:'frontCaliperL',21:'frontCaliperL',22:'frontCaliperL',
+      25:'ecu',26:'ecu',27:'ecu',28:'battery',30:'battery',31:'rearCaliper'
+    },
+    meshes:{16:'speedSensor',22:'speedSensor',26:'ecu.controller',30:'battery.strap'},
+    // 18、19 为英版油门拉索，双摇臂车型仅定位电子油门转把。
+    near:{
+      2:'wiring',3:'wiring',7:'instruments',12:'wiring',13:'battery',17:'ecu',
+      18:'barR',19:'barR',23:'alternator',24:'alternator'
+    }
+  },
+  7375:{
+    base:'starter',
+    parts:{13:'coverL',15:'starter'},
+    groups:{11:'coverL',12:'coverL',14:'coverL',17:'coverL'},
+    meshes:{3:'starterShaft',5:'starterReduction',8:'starterClutchGear',15:'starterMotor'},
+    near:{1:'battery',2:'battery'}
+  },
+  7376:{base:'alternator',meshes:{1:'alternator.rotor',5:'stator'}},
+  7325:{base:'instruments',parts:{5:'instruments'}},
+  7346:{base:'headlamp',parts:{6:'headlamp'}},
+  7348:{base:'tailLight',parts:{9:'tailLight'},meshes:{7:'tailLight.upper',11:'tailLight.lower'}},
+  7347:{
+    base:'plateHolder',
+    meshes:{
+      1:['plateLamp','plateHolder.lamp'],3:'plateHolder.turnL',4:'plateHolder.turnR',
+      5:'plateHolder.reflector'
+    }
+  },
+  7340:{
+    base:'yokes',
+    groups:{2:['yokes','tank','tailL'],4:'tank',5:'tank',7:'tailL'},
+    meshes:{2:['yokes.lock','tank.lock','tailL.lock'],3:'yokes.lock',4:'tank.lock',7:'tailL.lock'},
+    near:{6:'yokes',8:'tailL',9:'tailL',10:'pillion',11:'pillion',12:'pillion'}
+  }
+};

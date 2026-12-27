@@ -1,0 +1,131 @@
+.b-entry,.b-fast{height:43px;padding:0 15px;color:#174eaf;background:#fff;border-radius:10px;border:1px solid #cddbf2;box-shadow:var(--shadow);font-size:14px;font-weight:600;white-space:nowrap}
+.b-entry:hover{background:#eef5ff;border-color:#8ab0ed}
+.driving .b-entry,.workshop:not(.braking) :is(.b-views,.b-clock,.b-fast),.braking :is(.d-modes,.d-clock),.braking .workbench:not(.wfull) .b-fast{display:none}
+.braking .b-views{width:max-content;pointer-events:auto;margin:0 auto 12px;gap:1px}
+.b-views button{font-size:13px;padding:0 clamp(7px,.85vw,16px)}
+.b-views button[aria-pressed=true]{background:#eaf1ff;color:var(--blue);font-weight:600}
+.b-clock button{padding-inline:6px}
+.b-clock [data-b=play]{background:var(--blue);color:#fff;border-radius:50%;width:32px;min-height:32px;margin-right:4px}
+.b-clock [data-b=play]:hover{background:#1246af;color:white}
+.b-clock .d-range{width:clamp(100px,12vw,260px);margin:0 6px}
+.b-clock select{font-size:13px;border:none;background:transparent;appearance:auto;cursor:pointer}
+.b-time{font:12px var(--mono);min-width:57px;text-align:center}
+.b-graph,.b-speed,.b-manual,.b-travel,.b-alert{font-variant-numeric:tabular-nums}
+.braking .d-head{flex:none;gap:10px;white-space:nowrap}
+.braking .d-head h2{letter-spacing:.01em}
+.braking .d-scroll>section{padding-block:16px}
+.braking .d-scroll p{text-wrap:pretty;line-break:strict}
+.b-actions,.b-control>div,.b-travel button{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.b-actions button,.b-fast{flex:1;border-radius:8px;height:37px;font-size:14px;font-weight:550;background:#eff4fc;color:#1f53a1}
+.b-actions [data-b=panic],.b-fast{background:#d92f23;color:white}
+.b-actions [data-b=panic]:hover,.b-fast:hover{background:#bc2119}
+.b-actions [data-b=release]:hover{background:#e1ebfc}
+.b-options,.b-speed{display:grid;grid-template-columns:1.08fr .91fr 1.21fr;gap:8px}
+.b-options{margin:13px 0 17px}
+.b-options label{display:grid;min-width:0;gap:5px;font-size:13px;color:#55657c}
+.b-options select,.b-steps select{appearance:auto;cursor:pointer;color:#263849;background:#fff;border:1px solid #dfe4ec;padding:0 4px;border-radius:7px;height:32px;font-family:inherit;font-size:13px;font-weight:500}
+.b-options select{width:100%;min-width:0}
+.b-front{--brake:#bc5006}.b-rear{--brake:#1661cb}.b-car{--brake:#233347}
+.b-speed{position:relative}
+.b-speed>div{color:var(--brake);display:grid;gap:3px;font-size:13px}
+.b-speed span{display:flex;align-items:center;gap:5px;font-weight:550}
+.b-speed span:before{content:"";width:14px;border-top:2px solid}
+.b-speed .b-front span:before{border-top-style:dashed}
+.b-speed b{font:600 22px/1.2 var(--mono);letter-spacing:-.45px}
+.b-speed small{position:absolute;right:1px;top:1px;font:12px/1.4 Arial,sans-serif;color:#586679}
+/* Keep axis text at a constant size when the graph changes aspect ratio. */
+.b-graph{position:relative;margin:13px 2px 29px 26px;font:11px/1 var(--mono);color:#5a697c}
+.b-graph svg{width:100%;height:clamp(64px,8vh,100px);display:block;overflow:visible}
+.b-graph span{position:absolute}
+.b-max,.b-zero{right:calc(100% + 9px);transform:translateY(-50%)}
+.b-max{top:0}.b-zero{top:100%}
+.b-left,.b-now{top:calc(100% + 7px)}
+.b-left{left:0}.b-now{right:0}
+.b-graph path{vector-effect:non-scaling-stroke}
+.b-graph path[class]{stroke:var(--brake);stroke-width:1.9;fill:none;stroke-linejoin:round}
+.b-graph .b-car{stroke-width:2.2}.b-graph .b-front{stroke-dasharray:5 2}
+.b-alert{color:#405571;background:#f1f5fa;padding:7px 9px;border-radius:6px;font-size:13px;line-height:1.5;text-wrap:pretty}
+.b-alert.lit{color:#72401e;background:#fff3df}
+.b-control+.b-control{border-top:1px solid #e8edf4;margin-top:13px;padding-top:13px}
+.b-control .d-range{--blue:var(--brake);display:block;width:100%;margin:2px 0}
+.b-control label{font-size:15px;font-weight:600}
+.b-level{color:var(--brake);font:600 16px var(--mono)}
+.b-control button{touch-action:none;user-select:none;-webkit-user-select:none;font-size:13px;margin-left:auto;gap:7px;padding:5px 10px;color:var(--brake);background:color-mix(in srgb,var(--brake) 8%,white);border-radius:6px}
+.b-control button.pressed,.b-control button:active{background:var(--brake);color:white}
+.b-control kbd{font:600 12px var(--mono);padding:1px 4px;border:1px solid;border-radius:4px}
+.b-hydraulic{font-size:13px;color:#49596d;white-space:nowrap}
+.b-hydraulic span{min-width:72px}
+.b-hydraulic span:last-child{text-align:right}
+.b-hydraulic b{color:var(--brake);font:600 13px var(--mono)}
+.b-hydraulic i{height:1px;flex:1;background:#d6e0eb}
+.b-hydraulic em{font-weight:600;font-style:normal;font-size:13px}
+.b-hydraulic em.adjust{color:#b44b13}
+.b-control .b-valves{font-size:12px;color:#576881;gap:4px;white-space:nowrap;margin-top:7px}
+.b-valves b{font-weight:550;color:#223247}
+.b-valves .b-slip{display:inline-block;text-align:right;min-width:4.6ch}
+.b-manual p{margin-top:12px;font-size:13px;line-height:1.65;color:#596a80}
+.b-travel button{color:#43536b;font-size:13px;width:100%;padding-top:12px}
+.b-travel button span{min-width:5em;text-align:left}
+.b-travel button:hover,.b-travel [aria-pressed=true]{color:var(--blue)}
+.b-travel i{flex:1;background:#e9eef4;height:5px;border-radius:9px}
+.b-travel u{display:block;background:#12867c;height:100%;border-radius:9px}
+.b-travel b{color:#16766f;font:600 14px var(--mono);width:41px;text-align:right}
+.braking .d-tags button:not([hidden]){min-width:0}
+@media(min-width:851px) and (max-width:1260px),(max-width:791px){
+ .b-entry,.b-fast{padding-inline:8px;font-size:13px}
+ .b-views button{padding-inline:6px;font-size:12px}
+ .braking .b-views{margin-bottom:9px}
+ .b-clock .d-range{width:104px}
+}
+@media(min-width:851px) and (max-width:1000px),(max-width:660px){
+ .workshop:not(.driving) .wview :is(label,i){display:none}
+ .braking .b-views{display:grid;grid-template-columns:repeat(5,auto);width:min(94vw,422px)}
+ .braking .b-views button{min-height:28px;padding:0 3px}
+ .braking .b-views button:first-child{grid-column:span 2}
+ .braking .wcanvas,.braking .wfull .wcanvas{bottom:161px}
+ .b-clock .d-range{flex:1}
+ .braking .wcontrols .b-clock{width:min(94vw,380px)}
+}
+@media(min-width:1001px) and (max-width:1110px),(min-width:661px) and (max-width:738px){
+ .braking .wcanvas,.braking .wfull .wcanvas{bottom:124px}
+}
+@media(max-width:720px){
+ .wview .b-entry,.wview .b-fast{height:39px}
+ .b-clock button{padding-inline:3px}
+}
+@media(max-width:570px){
+ .braking .wcanvas,.braking .wfull .wcanvas{bottom:180px}
+ .b-clock select,.b-time{font-size:11px}.b-clock .d-range{width:62px}
+ .braking .b-views button{font-size:11px}
+ .b-time{min-width:44px}
+}
+@media(max-width:380px){
+ .workshop:not(.driving) .wview .engine-start svg,.braking .wfull .engine-start svg{display:none}
+ .workshop:not(.driving) .wview,.braking .wfull .wview{gap:3px;right:8px}
+ .workshop:not(.driving) .wview button,.braking .wfull .wview button{font-size:11px;padding-inline:5px}
+ .b-views button{letter-spacing:-.3px}.b-options{gap:4px}
+}
+.b-steps:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:10px;font-size:13px;color:#43536b;white-space:nowrap}
+.b-steps select{margin-right:3px}
+.b-steps button{border-radius:6px;background:#edf4ff;color:#1655c6;flex:1;height:32px}
+.b-steps button[aria-pressed=true],.b-steps button:hover{color:#fff;background:#1d5ccd}
+.braking .d-scroll .b-experiment{padding-bottom:12px}
+@media(max-height:830px) and (min-width:851px){
+ .braking .d-scroll>section{padding-block:11px}
+ .b-control+.b-control{margin-top:9px;padding-top:9px}
+ .b-options{margin:9px 0 12px}
+ .b-graph svg{height:57px}
+}
+
+@media(min-width:571px) and (max-width:660px){
+ .braking .wcontrols .b-clock{width:318px}
+ .braking .wcontrols{gap:7px}
+ .braking .wtools button{width:26px}
+ .braking .wcanvas{top:93px}
+}
+@media(max-width:660px),(min-width:851px) and (max-width:1000px){
+ .braking .b-views{grid-template-columns:repeat(5,1fr)}
+}
+@media(min-width:851px) and (max-width:930px),(min-width:571px) and (max-width:698px){
+ .braking .wfull .wview label,.braking .wfull .wview i{display:none}
+}

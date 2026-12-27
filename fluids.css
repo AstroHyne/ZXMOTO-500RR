@@ -1,0 +1,64 @@
+/* Shared control deck for coolant and oil. */
+.driving .d-modes button{padding-inline:clamp(7px,.68vw,14px)}
+@media(min-width:851px) and (max-width:1280px),(max-width:850px){
+ .driving .d-modes button{padding-inline:6px;font-size:13px}
+ .driving .d-modes{gap:1px}
+}
+@media(min-width:851px) and (max-width:1110px),(max-width:738px){
+ .driving .d-modes{display:grid;grid-template-columns:repeat(5,1fr);width:min(94vw,442px);gap:1px}
+ .driving .d-modes button{min-height:28px;padding-inline:2px}
+ .driving .wcanvas,.driving .wfull .wcanvas{bottom:161px}
+ .driving .wtools{bottom:128px}
+}
+@media(max-width:570px){
+ .driving .d-modes button{font-size:12px}
+ .driving .wcanvas,.driving .wfull .wcanvas{bottom:180px}
+}
+@media(max-width:370px){
+ .driving .d-modes button{font-size:11px;padding:0}
+}
+.d-scroll .f-path,.f-path+.a-controls{padding-block:15px;font-variant-numeric:tabular-nums}
+.f-path .a-views{margin:0 0 12px}
+.f-path .a-views button{flex:1.2;padding:7px 2px}
+.f-path .a-views button:first-child{flex:1}
+.f-key,.f-weather,.f-caption,.f-weather label,.f-key span{display:flex;align-items:center;justify-content:space-between}
+.f-key{font-size:12px;color:#414e60;gap:4px;justify-content:space-around}
+.f-key span{gap:6px}
+.f-key span:before{content:"";display:inline-block;background:var(--key);width:8px;height:8px;border-radius:50%}
+.f-stats{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px;margin-top:18px;font-size:12px;color:#606d81}
+.f-stats div{display:flex;align-items:flex-start;flex-direction:column;gap:5px}
+.f-stats b{font-size:17px;font-weight:600;color:#17314a;line-height:26px}
+.f-stats .f-temp{font:600 20px/26px var(--mono);color:#ce461f;letter-spacing:-.7px}
+.f-stats .f-fan{color:#687586}.f-stats .on{color:#008361}
+.f-plot{display:block;margin:5px auto 0;width:100%;max-height:106px;overflow:visible}
+.f-plot .f-hot,.f-plot .f-cold{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.f-plot .f-cold{stroke-width:1.6}
+.f-grid path{stroke:#d9e1ee;stroke-dasharray:3 3;fill:none}
+.f-grid text{font-size:10px;fill:#67768d}
+.f-caption{color:#64738b;font-size:11px;line-height:1.6}
+.f-event{color:#245088;font-weight:550}
+.f-limits{color:#495872;font-size:12px;line-height:1.66;margin:9px 0 11px}
+.f-weather{margin-top:10px;font-size:12px;color:#536077;gap:4px}
+.f-weather label{gap:5px}
+.f-weather select{appearance:auto;border:1px solid #dee5ee;border-radius:7px;cursor:pointer;color:#254979;padding:5px;background:white;font:inherit}
+.f-weather button{padding:5px 10px;font-size:12px}
+.f-path+.a-controls .a-handle canvas{max-height:85px}
+.f-path+.a-controls .a-telemetry{margin:3px 0 12px}
+.f-path+.a-controls .a-telemetry strong{font-size:19px}
+.f-oil-step{font-size:14px;line-height:1.7;color:#374660;margin:18px 0 13px}
+.f-route{padding:12px 14px;border-radius:9px;background:#f6f8fc;line-height:1.8;font-size:13px;color:#815016}
+.f-route b,.f-route>span,.f-route div span{display:block}
+.f-route b{margin-top:5px;color:#aa4c0c}
+.f-route div{padding-left:15px;border-left:2px solid #f19041;margin:3px 0 5px 6px;color:#94420a}
+.f-route>span:last-child{color:#047968}
+.driving .d-tags:is([data-lesson^="cool"],[data-lesson^="oil"]) button:not([hidden]){min-width:0}
+@media(max-width:370px){
+ .f-weather button{padding:6px}
+ .f-path .a-views button{font-size:12px}
+ .f-key{font-size:11px}
+}
+.f-outlet{color:#166dbb}
+.f-path .a-views [data-fluid]{flex:1}
+.f-path .a-views [data-fluid="coolFan"]{flex:1.5}
+.f-path .a-views :is([data-fluid="coolPump"],[data-fluid="coolJacket"]){flex:.79}
+@media (max-width:350px){.f-caption{font-size:10px}}
