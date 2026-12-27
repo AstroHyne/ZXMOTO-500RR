@@ -44,13 +44,6 @@ window.makeOrderPanel=function({stage,bench,session:s}){
      el.style.transform=`translate(${x}px,${y}px)`;
    });
  }
- function entry(){
-   const off=F.off('engine');
-   return `<div class="engine-job">
-     <button data-w="choose" data-id="engine">${ic('Boxes',20)}<span>发动机总成<small>${off?(F.lifted?'已整体移出':'已分解'):'整机拆装 · 查看顺序'}</small></span></button>
-     <button data-w="quick-remove" data-id="engine">${off?'一键装回':'一键拆除'}</button>
-    </div>`;
- }
  function body(){
    const take=!F.off(s.choice),verb=take?'拆下':'装回',count=s.waiting.length;
    if(!count)return '';
@@ -83,5 +76,5 @@ window.makeOrderPanel=function({stage,bench,session:s}){
      <button class="wfullremove" data-w="quick-remove" data-id="${s.choice}">${take?'一键拆除':'一键装回'}</button>
      <button data-w="back" aria-label="返回">${ic('X',16)}</button></div>`;
  }
- return {prepare,project,body,legend,entry};
+ return {prepare,project,body,legend};
 };

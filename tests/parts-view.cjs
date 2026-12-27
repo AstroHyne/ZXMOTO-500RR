@@ -37,6 +37,7 @@ assert.equal(free.canUndo,false);
 const {groups}=ZXFreeAssembly;
 assert.deepEqual(groups.flatMap(group=>group.ids).sort(),[...all].sort());
 assert.deepEqual(new Set(groups.find(group=>group.ids.includes('crankcase')).ids),ZXOrder.engine);
+assert.deepEqual(groups.find(group=>group.ids.includes('frame')).ids,['frame']);
 for(const {ids} of groups){
  free.modify(ids,true);
  check(free,ids);
@@ -63,6 +64,54 @@ assert.ok(F.toggle(clip));
 const hardware=()=>F.all.map(p=>[...p.removed]);
 const before=hardware();
 assert.ok(F.blockers('frame').some(step=>step.id==='engine'));
+
+// An empty selection and a cancelled selection leave the model and history alone.
+assert.equal(free.selecting,false);
+free.startSelection();
+assert.equal(free.selecting,true);
+assert.deepEqual(free.selected,new Set());
+assert.equal(free.keepSelection(),false);
+assert.equal(free.selecting,true);
+free.toggleSelection(['frame','pistons']);
+free.cancelSelection();
+assert.equal(free.selecting,false);
+assert.ok(free.selected==null);
+check(free,[]);
+assert.equal(free.canUndo,false);
+
+// Check a whole engine, remove one child, then recheck its partially selected group.
+// The frame and the pistons were already off the bike when selection began.
+free.modify(['frame','pistons'],true);
+free.startSelection();
+assert.deepEqual(free.selected,new Set());
+free.toggleSelection(['frame','frame']);
+free.toggleSelection(engine);
+assert.deepEqual(free.selected,new Set(['frame',...engine]));
+free.toggleSelection(['pistons']);
+assert.deepEqual(free.selected,new Set(['frame',...engine.filter(id=>id!=='pistons')]));
+free.toggleSelection(engine);
+assert.deepEqual(free.selected,new Set(['frame',...engine]));
+free.toggleSelection(engine);
+assert.deepEqual(free.selected,new Set(['frame']));
+free.toggleSelection([...engine,'pistons']);
+assert.equal(free.selected.size,20);
+check(free,['frame','pistons']);
+assert.ok(free.keepSelection());
+assert.equal(free.selecting,false);
+assert.ok(free.selected==null);
+check(free,outside.filter(id=>id!=='frame'));
+// Selecting the same contents again must not consume a second undo step.
+free.startSelection();
+free.toggleSelection(['engine','frame']);
+assert.equal(free.keepSelection(),false);
+assert.equal(free.selecting,false);
+free.undo();
+check(free,['frame','pistons']);
+free.undo();
+check(free,[]);
+assert.equal(free.canUndo,false);
+assert.deepEqual(F.removed,['sideR']);
+assert.deepEqual(hardware(),before);
 
 // Removing the engine leaves the exhaust, wiring, frame and other groups in place.
 free.modify(['engine'],true);
@@ -105,4 +154,4 @@ assert.ok(!F.changed&&!F.canUndo);
 check(free,all);
 free.undo();
 check(free,engine);
-console.log('Verified independent free disassembly, engine and custom selections, reset, undo and legacy links.');
+console.log('Verified independent free disassembly, multi-selection, engine groups, reset, undo and legacy links.');

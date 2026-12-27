@@ -154,6 +154,7 @@ window.bikeViewer=function(slot,session,events){
  const isolated=()=>!focus()&&(session.solo||!!session.peer);
  // Fit the remaining parts after a free teardown, even if the frame is gone.
  const fitting=()=>isolated()||(!focus()&&session.free?.fit&&session.removed.length<registry.size);
+ const picking=()=>!focus()&&!!session.free?.selected?.size;
  const showingSystem=()=>!focus()&&!!session.guideParts?.size;
  const ghost=()=>d.mode==='bike'&&!session.peer&&!session.solo;
  // Soft floor and wheel contact shadows disappear when the bike is disassembled.
@@ -216,6 +217,7 @@ window.bikeViewer=function(slot,session,events){
    else if(ordering()&&session.order.needed.has(id))strength=.19;
    else if(id===selected)strength=.27;
    else if(id===peer)strength=.51;
+   else if(picking()&&session.free.selected.has(id))strength=.38;
    else if(showingSystem()&&session.guideParts.has(id))strength=id===hover ? .55 : .31;
    else if(id===hover)strength=.13;
   }
@@ -276,7 +278,7 @@ window.bikeViewer=function(slot,session,events){
     events.marker();return;
   }
   renderer.render(scene,cam);
-  if(locating()||ghost()||showingSystem()){
+  if(locating()||ghost()||showingSystem()||picking()){
    renderer.autoClear=false;
    if(atlas)veilMat.opacity=atlas.context()&&!session.mate ? .46 : .78;
    else veilMat.opacity=ordering()?.5:.66;
@@ -417,7 +419,7 @@ window.bikeViewer=function(slot,session,events){
     else if(rec.lost!==rec.goal)animating=true;
     position(rec);paint(id);
     const layer=locating()&&ordering()&&session.order.lit.has(id)?2:
-     (showingSystem()&&session.guideParts.has(id))||(locating()&&selectedGroup(id))||(ghost()&&D.exposes(d,id))?1:0;
+     (picking()&&session.free.selected.has(id))||(showingSystem()&&session.guideParts.has(id))||(locating()&&selectedGroup(id))||(ghost()&&D.exposes(d,id))?1:0;
     for(const node of rec.group.children){
       const data=node.userData;
       if(id==='valves'||id==='pistons'||id==='rods')node.visible=!port||data.index===4-d.cylinder;
@@ -493,7 +495,7 @@ window.bikeViewer=function(slot,session,events){
     const top=hits.find(h=>h.object.layers.isEnabled(2))||hits.find(h=>h.object.layers.isEnabled(1));
     return top?.object.userData.key||hits[0]?.object.userData.key||'';
    }
-   if(ghost()||showingSystem()){
+   if(ghost()||showingSystem()||picking()){
     const exposed=hits.find(h=>h.object.layers.isEnabled(1));
     if(exposed)return exposed.object.userData.key;
    }

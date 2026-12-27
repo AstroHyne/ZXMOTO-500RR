@@ -39,3 +39,30 @@
  .free-line button+button{padding-inline:7px}
  .free-line .wsummary small{font-size:11px}
 }
+.free-find{gap:9px;margin-top:14px}
+.free-find .wfind{flex:1;margin:0;min-width:0;padding-inline:10px;gap:6px}
+.free-find>button{align-self:stretch;border-radius:8px;border:1px solid #ccdfff;background:#f0f6ff;color:var(--blue);padding:0 12px;font-size:14px;font-weight:550;gap:5px}
+.free-find>button:hover,.pick-line button:hover{background:#e3edff;color:var(--blue)}
+.pick-actions{gap:9px;white-space:nowrap}
+.pick-count{margin-right:auto;font-size:14px;font-weight:600}
+.pick-actions button{font-size:14px;padding:0 10px;min-height:38px;border-radius:7px;color:#535f71}
+.pick-actions [data-w="apply-selection"]:enabled{background:var(--blue);color:#fff;font-weight:550}
+.pick-actions [data-w="apply-selection"]:enabled:hover{background:#0d46ba;color:#fff}
+.pick-actions [data-w="apply-selection"]:disabled{background:#edf0f5;color:#737e91}
+.pick-summary{margin-top:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;line-height:1.6;color:#546278}
+.pick-summary+.wfind{margin-top:10px}
+.pick-line,.pick-line label{display:flex;align-items:center;gap:10px}
+.pick-line{padding:0 var(--pad);font-size:14px;font-weight:550}
+.pick-line label{flex:1;min-height:50px;cursor:pointer}
+.pick-line input{width:17px;height:17px;flex:none;accent-color:var(--blue);cursor:pointer}
+.pick-line small{margin-left:auto;font:12px var(--mono);color:#687588}
+.pick-line button{width:40px;height:40px;color:#737e91;border-radius:7px}
+.pick-line button[aria-expanded=true] svg{transform:rotate(90deg)}
+.pick-part{background:#fafbfd;padding-left:calc(var(--pad) + 22px);border-top:1px solid #edf0f5;font-size:13px;font-weight:400}
+.pick-part label{min-height:43px}
+.pick-line:has(:checked),.pick-line:has(:indeterminate){background:#eff5ff;color:var(--blue)}
+.workbench:not(.wfull) .pick-actions{display:none}
+@media(max-width:850px){
+ .pick-list{flex:none;overflow-y:auto;max-height:min(56dvh,530px)}
+ .pick-line button{height:44px;width:44px}
+}

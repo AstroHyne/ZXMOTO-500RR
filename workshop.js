@@ -55,6 +55,7 @@ window.mountWorkshop=(()=>{
   try{
    viewer=bikeViewer(stage,s,{project,tick:()=>player?.tick(),throttle:x=>player?.throttle(x),brake:(key,x)=>player?.brake(key,x),shift:dir=>player?.shift(dir),camera,choose:id=>{
     if(modeOn()){player.inspect(id);return}
+    if(s.free?.selecting){if(id)toggleSelection([id]);return}
     if(s.free&&!s.solo&&!s.peer&&id){freeJob(()=>free.modify([id],true));return}
     if(id.startsWith('mount:')){turn(+id.slice(6));return}
     if(s.order&&s.order.lit.has(id)){prereq(s.order.selected.id);return}
@@ -100,13 +101,26 @@ window.mountWorkshop=(()=>{
      </div>`:''}
     </section>`;
    }).join('');
-   const engineLink=!q||normalize('发动机总成 整机拆装 动力总成').includes(normalize(q));
-   list.innerHTML=((!s.free&&engineLink?order.entry():'')+contents)||'<p class="wempty">未找到相关部件，请尝试其他名称。</p>';
+   list.innerHTML=contents||'<p class="wempty">未找到相关部件，请尝试其他名称。</p>';
    $('.wfind',side).classList.toggle('has',!!query);
+   if(s.free?.selecting)ZXWorkshopModes.syncSelection(el,free.selected);
+  }
+  function selectionActions(){
+   return `<span class="pick-count" aria-live="polite">已选 ${free.selected.size} 组</span>
+     <button data-w="cancel-selection">取消</button>
+     <button data-w="apply-selection" title="拆下其余部件" ${free.selected.size?'':'disabled'}>只留所选</button>`;
+  }
+  function toggleSelection(ids){
+   free.toggleSelection(ids);
+   ZXWorkshopModes.syncSelection(el,free.selected);
+   viewer.refresh();
   }
   function catalogue(){
    const progress=s.free||F;
+   const find=`<label class="wfind">${ic('Search',17)}<input placeholder="搜索部件，如活塞、摇臂" value="${esc(query)}" aria-label="搜索三维部件"><button data-w="clear" aria-label="清空搜索">${ic('X',15)}</button></label>`;
    side.innerHTML=`<div class="wheading">
+    ${s.free?.selecting?`<div class="pick-actions">${selectionActions()}</div>
+     <p class="pick-summary"></p>${find}`:`
     <div>${guide.tabs()}<div class="whistory">
      <button data-w="undo" ${progress.canUndo?'':'disabled'}>${ic('RotateCcw',15)}撤销</button>
      <button data-w="reset" ${progress.changed?'':'disabled'}>${ic('RefreshCw',15)}全部装回</button>
@@ -114,9 +128,9 @@ window.mountWorkshop=(()=>{
     <div class="wprogress"><span>已拆 <strong>${s.removed.length}</strong> / ${total} 组</span><i style="--amount:${s.removed.length/total*100}%"></i>
       ${s.free&&s.removed.length<total?'<button data-w="take-all">全部拆下</button>':''}
     </div>
-    <label class="wfind">${ic('Search',17)}<input placeholder="搜索部件，如活塞、摇臂" value="${esc(query)}" aria-label="搜索三维部件"><button data-w="clear" aria-label="清空搜索">${ic('X',15)}</button></label>
-    <p class="mode-note">${s.free?'点模型直接拆下部件。点“只留”可拆掉其余部件。':'按连接顺序松开固定件，也可一键完成前置步骤。'}</p>
-    </div><div class="wlist"></div>`;
+    ${s.free?`<div class="free-find">${find}<button data-w="multi">${ic('Check',16)}多选</button></div>`:find}
+    <p class="mode-note">${s.free?'点模型直接拆下部件。点“多选”可同时保留多件。':'按连接顺序松开固定件，也可一键完成前置步骤。'}</p>`}
+    </div><div class="wlist${s.free?.selecting?' pick-list':''}"></div>`;
    fillList();
    const list=$('.wlist',side);
    list.scrollTop=scroll;
@@ -172,13 +186,15 @@ window.mountWorkshop=(()=>{
    if(location.hash!==hash&&(location.hash||route))history.replaceState(history.state,'',hash);
    side.ariaLabel=modeOn()?'工作原理':guiding()?'系统导览':'拆解部件';
    if(modeOn()&&player){
+    s.free?.cancelSelection();
     player.panel();legend.innerHTML='';viewer.refresh();return;
    }
    if(s.choice)detail();else if(guiding())guide.show();else catalogue();
    side.insertAdjacentHTML('afterbegin',ZXWorkshopModes.switcher(s.free));
    const a=parts[s.choice],b=parts[s.peer];
    const isolated=s.solo||b;
-   if(s.fix)legend.innerHTML=mounts.legend();
+   if(s.free?.selecting)legend.innerHTML=`<div class="wtray pick-actions">${selectionActions()}</div>`;
+   else if(s.fix)legend.innerHTML=mounts.legend();
    else if(s.order)legend.innerHTML=order.legend();
    else if(a&&s.free&&!s.peer)legend.innerHTML=`<div class="wtray free-legend">
     <span class="blue-dot">${a.name}</span><i></i>
@@ -197,8 +213,8 @@ window.mountWorkshop=(()=>{
    const help=$('.whelp',bench);
    if(!help.dataset.standard)help.dataset.standard=help.innerHTML;
    const canvas=$('canvas',stage);
-   if(canvas)canvas.ariaLabel='500RR 三维模型。拖动旋转，双指缩放，按住 Shift 拖动平移，'+(s.free&&!isolated?'点击拆下部件。':'点击选取。');
-   help.innerHTML=s.free&&!isolated?'拖动旋转 · 双指缩放 · 点部件拆下':s.order?'点编号查看前置部件 · 拖动旋转 · 双指缩放':s.fix?(s.closeFix?'点紧固件拆装 · 拖动旋转 · 双指缩放':'点编号拆下 · 点绿勾装回 · 双指缩放'):help.dataset.standard;
+   if(canvas)canvas.ariaLabel='500RR 三维模型。拖动旋转，双指缩放，按住 Shift 拖动平移，'+(s.free?.selecting?'点击选择或取消保留。':s.free&&!isolated?'点击拆下部件。':'点击选取。');
+   help.innerHTML=s.free?.selecting?'点选要保留的部件 · 再点取消选择':s.free&&!isolated?'拖动旋转 · 双指缩放 · 点部件拆下':s.order?'点编号查看前置部件 · 拖动旋转 · 双指缩放':s.fix?(s.closeFix?'点紧固件拆装 · 拖动旋转 · 双指缩放':'点编号拆下 · 点绿勾装回 · 双指缩放'):help.dataset.standard;
    readSpread();control('pan').setAttribute('aria-pressed',s.pan);
    stage.classList.toggle('pan',s.pan);
    viewer.refresh(move,resetZoom);
@@ -212,6 +228,7 @@ window.mountWorkshop=(()=>{
   function setMode(useFree){
    if(useFree===!!s.free)return;
    remember();
+   s.free?.cancelSelection();
    Object.assign(s.free?directories.free:directories.ordered,{opened,query,scroll,spread:s.spread});
    const next=useFree?directories.free:directories.ordered;
    opened=next.opened;query=next.query;scroll=next.scroll;s.spread=next.spread;
@@ -227,6 +244,7 @@ window.mountWorkshop=(()=>{
    if(innerWidth<=850&&window.scrollY>100)bench.scrollIntoView({block:'start'});
   }
   function directory(index){
+   s.free?.cancelSelection();
    remember();deselect();s.guide=index;s.guideXray=true;
    if(ZXDrive.active(s.drive)&&player)player.change('off');else render();
   }
@@ -319,6 +337,14 @@ window.mountWorkshop=(()=>{
      setMode(w==='free');render();
      break;
     }
+    case 'multi':
+     remember();free.startSelection();render();
+     if(innerWidth<=850)side.scrollIntoView({block:'start'});
+     break;
+    case 'cancel-selection':remember();free.cancelSelection();render();break;
+    case 'apply-selection':
+     if(free.selected?.size)freeJob(()=>free.keepSelection(),true);
+     break;
     case 'keep':{
      const ids=id.split(',');
      if(guiding())s.guide=null;
@@ -401,11 +427,15 @@ window.mountWorkshop=(()=>{
    if(e.target===range)setSpread(+range.value/100);
    else if(e.target.matches('.wfind input'))search(e.target.value);
   });
+  on(el,'change',e=>{
+   if(s.free?.selecting&&e.target.matches('[data-pick]'))toggleSelection(e.target.dataset.pick.split(','));
+  });
   on(view,'change',()=>view.value==='0'?viewer.orient():viewer.orient(...views[+view.value].slice(1)));
   on(document,'keydown',e=>{
    if(dlg.open||e.ctrlKey||e.metaKey||e.altKey)return;
    if(e.key==='Escape'){
     if(bench.classList.contains('wfull'))expand();
+    else if(s.free?.selecting)$('[data-w=cancel-selection]',side).click();
     else if(modeOn()&&s.drive.inspect)player.inspect('');
     else if(ZXDrive.active(s.drive))player.change('off');
     else if(s.fix&&s.closeFix){s.closeFix=false;render()}

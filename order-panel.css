@@ -1,10 +1,4 @@
-.engine-job,.engine-job button,.order-title,.order-title button,.order-focus>div,.order-steps button,.order-actions{display:flex;align-items:center}
-.engine-job{margin:15px var(--pad) 9px;padding:12px;gap:6px;border-radius:9px;background:linear-gradient(110deg,#ecf3ff,#f6f9ff);border:1px solid #d9e6ff}
-.engine-job button:first-child{flex:1;justify-content:flex-start;text-align:left;font-size:15px;font-weight:600;gap:10px;color:#183968}
-.engine-job svg{color:var(--blue)}
-.engine-job small{display:block;color:#647590;margin-top:4px;font-size:12px;font-weight:400}
-.engine-job button:last-child{color:var(--blue);border:1px solid #bbd1f6;background:#fff;border-radius:6px;font-size:13px;padding:6px 10px}
-.engine-job button:hover{color:#084bbf}
+.order-title,.order-title button,.order-focus>div,.order-steps button,.order-actions{display:flex;align-items:center}
 .order-plan{margin-top:15px}
 .order-title{justify-content:space-between;font-size:14px}
 .order-title strong{font:600 15px var(--mono);color:var(--blue)}
@@ -47,6 +41,6 @@
 @media(max-width:760px){.order-legend [data-w=xray] span{display:none}.wfull .order-legend>span{display:none}.wfull .order-legend>i{display:none}}
 .order-legend span,.order-legend button:first-of-type{max-width:30vw;overflow:hidden;text-overflow:ellipsis}
 .fix-info small{font-size:12px;white-space:nowrap;color:#68778c;margin-left:auto}
-@media(max-width:1100px){.engine-job{margin-top:10px;padding:10px}.order-actions button{font-size:13px}.wback{gap:8px}.wback button{text-align:left}.wback span{font-size:12px}}
-@media(max-width:850px){.order-steps{max-height:202px}.order-steps button{min-height:43px}.engine-job{padding:12px}.order-focus{margin-top:12px}.order-title{font-size:15px}}
+@media(max-width:1100px){.order-actions button{font-size:13px}.wback{gap:8px}.wback button{text-align:left}.wback span{font-size:12px}}
+@media(max-width:850px){.order-steps{max-height:202px}.order-steps button{min-height:43px}.order-focus{margin-top:12px}.order-title{font-size:15px}}
 @media(max-width:560px){.order-marker button{height:26px;width:26px;font-size:12px}.order-legend :is(button,span){font-size:11px;white-space:normal}.order-legend b{width:17px;height:17px;font-size:11px}.order-legend .wfullremove{white-space:nowrap}.order-legend button:first-of-type svg{display:none}.order-legend span,.order-legend button:first-of-type{max-width:35vw}.order-actions button{font-size:14px}}
